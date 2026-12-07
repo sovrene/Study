@@ -2,133 +2,124 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study — Exam Prep Workspace</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Pulse</title>
   <style>
-    :root { --bg:#09090b; --card:#121215; --border:#27272a; --text:#fafafa; --muted:#a1a1aa; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-    body {
-      background: var(--bg); color: var(--text); min-height: 100vh;
-      background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255,255,255,0.09), transparent), radial-gradient(#27272a 1px, transparent 1px);
-      background-size: 100% 100%, 22px 22px;
-    }
-    .wrap { max-width: 640px; margin: 0 auto; padding: 18px 16px 70px; }
-    .nav { display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:32px; }
-    .brand { display:flex; align-items:center; gap:8px; font-weight:700; font-size:0.95rem; }
-    .dot { width:8px; height:8px; border-radius:50%; background:#fff; box-shadow:0 0 8px #fff; }
-    .btn-sm { background:transparent; border:1px solid var(--border); color:var(--muted); font-size:0.75rem; padding:6px 11px; border-radius:6px; cursor:pointer; }
-    .auth { max-width:390px; margin:16px auto 0; }
-    .pill { display:inline-block; font-size:0.7rem; color:var(--muted); background:var(--card); border:1px solid var(--border); padding:4px 10px; border-radius:999px; margin-bottom:12px; }
-    h1 { font-size:1.6rem; font-weight:700; letter-spacing:-0.03em; margin-bottom:8px; }
-    .sub { font-size:0.86rem; color:var(--muted); line-height:1.5; margin-bottom:22px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:16px; }
-    label { display:block; font-size:0.76rem; color:var(--muted); margin-bottom:6px; }
-    input, textarea { width:100%; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:8px; font-size:0.88rem; margin-bottom:14px; outline:none; }
-    input:focus, textarea:focus { border-color:#71717a; }
-    .btn-white { width:100%; background:#fff; color:#09090b; border:none; font-size:0.86rem; font-weight:600; padding:11px; border-radius:8px; cursor:pointer; }
-    .tabs { display:flex; gap:8px; border-bottom:1px solid var(--border); margin-bottom:14px; }
-    .tab { background:none; border:none; border-bottom:2px solid transparent; color:var(--muted); font-size:0.82rem; padding:8px 10px; cursor:pointer; }
-    .tab.active { color:#fff; border-bottom-color:#fff; }
-    .row { padding:12px 0; border-bottom:1px solid var(--border); font-size:0.86rem; line-height:1.5; }
-    .row:last-child { border-bottom:none; }
-    .opt { display:block; width:100%; text-align:left; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:8px; font-size:0.82rem; margin-top:8px; cursor:pointer; }
-    .opt.ok { border-color:#22c55e; background:rgba(34,197,94,0.15); color:#86efac; }
-    .opt.no { border-color:#ef4444; background:rgba(239,68,68,0.15); color:#fca5a5; }
-    .hidden { display:none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body { background: #030408; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; touch-action: none; }
+    .hud { position: fixed; inset: 0; z-index: 2; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
+    .top { display: flex; justify-content: space-between; align-items: center; }
+    .tag { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); padding: 6px 12px; border-radius: 99px; background: rgba(3,4,8,0.6); backdrop-filter: blur(10px); }
+    .hero { text-align: center; pointer-events: none; transition: opacity 0.6s; }
+    .hero h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(2.2rem, 8vw, 4rem); line-height: 1.05; background: linear-gradient(180deg, #fff 20%, #64748b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #94a3b8; margin-top: 10px; }
+    .dock { pointer-events: auto; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; background: rgba(10,14,26,0.75); border: 1px solid rgba(255,255,255,0.1); padding: 10px; border-radius: 16px; backdrop-filter: blur(16px); max-width: 440px; margin: 0 auto; }
+    button { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 9px 13px; border-radius: 10px; cursor: pointer; }
+    button.active { background: #38bdf8; color: #030408; border-color: #38bdf8; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <nav class="nav">
-      <div class="brand"><span class="dot"></span> Study</div>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <span id="badge" style="font-size:0.75rem; color:var(--muted);"></span>
-        <button class="btn-sm hidden" id="outBtn" onclick="logout()">Sign out</button>
-      </div>
-    </nav>
-
-    <section id="gate" class="auth">
-      <div style="text-align:center;">
-        <span class="pill">Student Workspace</span>
-        <h1>Sign in to Study</h1>
-        <p class="sub">Turn messy lecture handouts and notes into structured summaries and practice tests.</p>
-      </div>
-      <form class="card" onsubmit="login(event)">
-        <label>Full name</label>
-        <input type="text" id="uName" placeholder="e.g. Tunde Adeyemi" required />
-        <label>Email address</label>
-        <input type="email" id="uMail" placeholder="you@university.edu" required />
-        <button class="btn-white" type="submit">Continue</button>
-      </form>
-    </section>
-
-    <main id="dash" class="hidden">
-      <section class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <label style="margin:0;">Paste lecture notes</label>
-          <button class="btn-sm" onclick="demo()">Try sample notes</button>
-        </div>
-        <textarea id="notes" rows="4" placeholder="Paste your handout text, definitions, or key topics..."></textarea>
-        <button class="btn-white" onclick="build()">Generate Study Guide</button>
-      </section>
-
-      <div id="work" class="hidden">
-        <div class="tabs">
-          <button class="tab active" id="t-notes" onclick="tab('notes')">Key Notes</button>
-          <button class="tab" id="t-quiz" onclick="tab('quiz')">Practice Quiz</button>
-        </div>
-        <div id="p-notes" class="card"></div>
-        <div id="p-quiz" class="card hidden"></div>
-      </div>
-    </main>
+  <canvas id="c"></canvas>
+  <div class="hud">
+    <div class="top">
+      <div class="tag">Pulse</div>
+      <div class="tag">Touch Screen</div>
+    </div>
+    <div class="hero" id="hero">
+      <h1>Touch the<br><em>screen.</em></h1>
+      <p>Drag to bend light & play sound</p>
+    </div>
+    <div class="dock">
+      <button class="active" onclick="setMode('orbit', this)">Orbit</button>
+      <button onclick="setMode('repel', this)">Push</button>
+      <button onclick="setMode('vortex', this)">Spin</button>
+      <button id="audioBtn" onclick="toggleAudio()">Sound: Off</button>
+    </div>
   </div>
 
   <script>
-    let user = JSON.parse(localStorage.getItem('st_u') || 'null');
-    let xp = Number(localStorage.getItem('st_xp') || 0);
+    const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+    let W, H, pts = [], mode = 'orbit', pointer = { x: -999, y: -999, down: false };
+    let audioCtx = null, osc = null, gain = null, soundOn = false;
+    const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
 
-    function render() {
-      document.getElementById('gate').classList.toggle('hidden', !!user);
-      document.getElementById('dash').classList.toggle('hidden', !user);
-      document.getElementById('outBtn').classList.toggle('hidden', !user);
-      document.getElementById('badge').innerText = user ? `${user.name} • ${xp} XP` : '';
+    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+
+    for (let i = 0; i < 95; i++) {
+      pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 1.2, vy: (Math.random() - 0.5) * 1.2, hue: 190 + Math.random() * 90 });
     }
-    function login(e) {
-      e.preventDefault();
-      user = { name: document.getElementById('uName').value.trim(), email: document.getElementById('uMail').value.trim() };
-      localStorage.setItem('st_u', JSON.stringify(user));
-      render();
+
+    function setMode(m, btn) {
+      mode = m;
+      document.querySelectorAll('.dock button').forEach(b => { if (b.id !== 'audioBtn') b.classList.remove('active'); });
+      btn.classList.add('active');
     }
-    function logout() { localStorage.removeItem('st_u'); user = null; render(); }
-    function demo() {
-      document.getElementById('notes').value = "Distributed Consensus allows servers to agree on data values despite failures.\nVector Embeddings map text into numerical space so AI searches by meaning.\nSpaced Repetition strengthens memory recall by reviewing concepts before forgetting.";
-      build();
+
+    function toggleAudio() {
+      const btn = document.getElementById('audioBtn');
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        osc = audioCtx.createOscillator(); gain = audioCtx.createGain();
+        osc.type = 'sine'; gain.gain.value = 0;
+        osc.connect(gain); gain.connect(audioCtx.destination); osc.start();
+      }
+      soundOn = !soundOn;
+      btn.innerText = soundOn ? 'Sound: On' : 'Sound: Off';
+      btn.classList.toggle('active', soundOn);
+      if (!soundOn && gain) gain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
     }
-    function tab(k) {
-      ['notes','quiz'].forEach(x => {
-        document.getElementById('p-'+x).classList.toggle('hidden', x !== k);
-        document.getElementById('t-'+x).classList.toggle('active', x === k);
-      });
+
+    function move(x, y, down) {
+      pointer.x = x; pointer.y = y; pointer.down = down;
+      if (down) document.getElementById('hero').style.opacity = '0.15';
+      if (soundOn && audioCtx && down) {
+        const idx = Math.min(scale.length - 1, Math.floor((x / W) * scale.length));
+        osc.frequency.setTargetAtTime(scale[idx], audioCtx.currentTime, 0.04);
+        gain.gain.setTargetAtTime(0.12, audioCtx.currentTime, 0.04);
+      } else if (gain && audioCtx) {
+        gain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+      }
     }
-    function build() {
-      const raw = document.getElementById('notes').value.trim();
-      if (!raw) return;
-      const lines = raw.split(/\.\s+|\n+/).map(s => s.trim()).filter(s => s.length > 10);
-      document.getElementById('p-notes').innerHTML = lines.map((l, i) => `<div class="row"><strong>0${i+1} • ${l.split(' ').slice(0,2).join(' ')}</strong><br>${l}.</div>`).join('');
-      document.getElementById('p-quiz').innerHTML = lines.slice(0,3).map((l, i) => {
-        const ans = l.split(' ').slice(0,2).join(' ');
-        const opts = [ans, 'Static Cache', 'Manual Index'].sort(() => Math.random() - 0.5);
-        return `<div class="row"><p>${i+1}. "${l.replace(ans, '______')}"</p>` + opts.map(o => `<button class="opt" onclick="grade(this, ${o===ans})">${o}</button>`).join('') + `</div>`;
-      }).join('');
-      xp += 25; localStorage.setItem('st_xp', xp); render();
-      document.getElementById('work').classList.remove('hidden'); tab('notes');
+
+    window.addEventListener('pointerdown', e => move(e.clientX, e.clientY, true));
+    window.addEventListener('pointermove', e => move(e.clientX, e.clientY, pointer.down));
+    window.addEventListener('pointerup', () => move(-999, -999, false));
+
+    function loop() {
+      ctx.fillStyle = 'rgba(3, 4, 8, 0.18)';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < pts.length; i++) {
+        let p = pts[i];
+        if (pointer.down) {
+          let dx = pointer.x - p.x, dy = pointer.y - p.y, d = Math.hypot(dx, dy) + 0.1;
+          if (d < 220) {
+            let f = (220 - d) / 220;
+            if (mode === 'orbit') { p.vx += (dx / d) * f * 0.45 - (dy / d) * f * 0.35; p.vy += (dy / d) * f * 0.45 + (dx / d) * f * 0.35; }
+            if (mode === 'repel') { p.vx -= (dx / d) * f * 1.4; p.vy -= (dy / d) * f * 1.4; }
+            if (mode === 'vortex') { p.vx += -(dy / d) * f * 0.9; p.vy += (dx / d) * f * 0.9; }
+          }
+        }
+        p.vx *= 0.96; p.vy *= 0.96;
+        p.x += p.vx + (Math.random() - 0.5) * 0.3; p.y += p.vy + (Math.random() - 0.5) * 0.3;
+        if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+        if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+        ctx.fillStyle = `hsl(${p.hue}, 90%, 65%)`; ctx.fill();
+
+        for (let j = i + 1; j < pts.length; j++) {
+          let p2 = pts[j], dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (dist < 95) {
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `hsla(${p.hue}, 90%, 60%, ${(1 - dist / 95) * 0.28})`; ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(loop);
     }
-    function grade(b, ok) {
-      if (b.parentElement.dataset.d) return;
-      b.parentElement.dataset.d = '1'; b.classList.add(ok ? 'ok' : 'no');
-      if (ok) { xp += 50; localStorage.setItem('st_xp', xp); render(); }
-    }
-    render();
+    loop();
   </script>
 </body>
 </html>
