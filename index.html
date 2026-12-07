@@ -4,66 +4,139 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#030408" />
-  <title>Pulse — Focus & Reset</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Pulse — Focus & Nervous System Reset</title>
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Pulse%22%2C%22short_name%22%3A%22Pulse%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23030408%22%2C%22theme_color%22%3A%22%23030408%22%7D" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body { background: #030408; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
     canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; touch-action: none; }
-    .hud { position: fixed; inset: 0; z-index: 2; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
-    .top { display: flex; justify-content: space-between; align-items: center; }
-    .pill { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); padding: 6px 12px; border-radius: 99px; background: rgba(3,4,8,0.7); backdrop-filter: blur(10px); }
-    .center-cue { text-align: center; transition: transform 0.4s ease; }
-    .center-cue h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(2rem, 7vw, 3.4rem); color: #fff; text-shadow: 0 0 30px rgba(56,189,248,0.5); }
-    .center-cue p { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #94a3b8; margin-top: 8px; }
-    .dock { pointer-events: auto; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; background: rgba(10,14,26,0.82); border: 1px solid rgba(255,255,255,0.12); padding: 10px; border-radius: 16px; backdrop-filter: blur(16px); max-width: 440px; margin: 0 auto; }
-    button { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 10px 13px; border-radius: 10px; cursor: pointer; }
-    button.active { background: #38bdf8; color: #030408; border-color: #38bdf8; font-weight: 700; box-shadow: 0 0 18px rgba(56,189,248,0.45); }
+    .hud { position: fixed; inset: 0; z-index: 2; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 18px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pill { pointer-events: auto; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent, #38bdf8); border: 1px solid rgba(255,255,255,0.16); padding: 6px 12px; border-radius: 99px; background: rgba(3,4,8,0.75); backdrop-filter: blur(12px); cursor: pointer; }
+    .pill-pro { background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(245,158,11,0.25)); border-color: #f59e0b; color: #fcd34d; font-weight: 700; }
+    .center-cue { text-align: center; pointer-events: none; }
+    .center-cue h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(2rem, 7vw, 3.4rem); color: #fff; text-shadow: 0 0 28px rgba(56,189,248,0.45); }
+    .center-cue p { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #94a3b8; margin-top: 8px; }
+    .live-note { position: fixed; top: 15%; left: 50%; transform: translateX(-50%); z-index: 2; pointer-events: none; font-size: 12px; color: #e2e8f0; background: rgba(15,23,42,0.65); border: 1px solid rgba(255,255,255,0.12); padding: 7px 14px; border-radius: 99px; backdrop-filter: blur(10px); opacity: 0; transition: opacity 1s ease; white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis; }
+    .bottom-wrap { pointer-events: auto; max-width: 440px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .drawer { background: rgba(10,14,26,0.9); border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 15px; backdrop-filter: blur(20px); display: flex; flex-direction: column; gap: 12px; }
+    .drawer.hidden { display: none; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #cbd5e1; }
+    .themes { display: flex; gap: 10px; }
+    .dot-btn { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+    .dot-btn.active { border-color: #fff; transform: scale(1.15); }
+    input[type="text"] { width: 100%; background: rgba(3,4,8,0.8); border: 1px solid rgba(255,255,255,0.18); color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 13px; outline: none; user-select: text; -webkit-user-select: text; }
+    .dock { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; background: rgba(10,14,26,0.82); border: 1px solid rgba(255,255,255,0.12); padding: 8px; border-radius: 16px; backdrop-filter: blur(16px); }
+    button.btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 9px 11px; border-radius: 10px; cursor: pointer; }
+    button.btn.active { background: var(--accent, #38bdf8); color: #030408; border-color: var(--accent, #38bdf8); font-weight: 700; }
   </style>
 </head>
 <body>
   <canvas id="c"></canvas>
+  <div class="live-note" id="liveNote">✨ "Locking in for 2AM exam prep — Lagos"</div>
+
   <div class="hud">
     <div class="top">
-      <div class="pill">Pulse</div>
       <div class="pill" id="streak">0s Reset</div>
+      <div class="pill pill-pro" onclick="togglePanel('proDrawer')">Pro ✨</div>
     </div>
 
-    <div class="center-cue" id="cueBox">
+    <div class="center-cue">
       <h1 id="cueTitle">Hold to breathe.</h1>
       <p id="cueSub">Sync your pulse with the field</p>
     </div>
 
-    <div class="dock">
-      <button class="active" onclick="setState('calm', this)">432Hz Calm</button>
-      <button onclick="setState('focus', this)">40Hz Focus</button>
-      <button id="soundBtn" onclick="toggleAudio()">Audio: Off</button>
+    <div class="bottom-wrap">
+      <!-- Drop a Live Thought Drawer -->
+      <div class="drawer hidden" id="dropDrawer">
+        <div class="row"><span>Release an anonymous pulse</span><span onclick="togglePanel('dropDrawer')" style="cursor:pointer;">✕</span></div>
+        <input type="text" id="thoughtInput" maxlength="60" placeholder="e.g. Clearing my head before exams..." />
+        <button class="btn active" onclick="sendThought()">Release Into Field →</button>
+      </div>
+
+      <!-- Theme & Sound Customizer -->
+      <div class="drawer hidden" id="tuneDrawer">
+        <div class="row">
+          <span>Field Color</span>
+          <div class="themes">
+            <div class="dot-btn active" style="background:#38bdf8;" onclick="setTheme(195, '#38bdf8', this)"></div>
+            <div class="dot-btn" style="background:#f59e0b;" onclick="setTheme(38, '#f59e0b', this)"></div>
+            <div class="dot-btn" style="background:#10b981;" onclick="setTheme(152, '#10b981', this)"></div>
+          </div>
+        </div>
+        <div class="row">
+          <span>Share Your Reset</span>
+          <button class="btn" onclick="sharePulse()">Share Link ↗</button>
+        </div>
+      </div>
+
+      <!-- Pro Upgrade Preview -->
+      <div class="drawer hidden" id="proDrawer">
+        <div class="row"><span style="color:#fcd34d; font-weight:700;">Pulse Pro Membership</span><span onclick="togglePanel('proDrawer')" style="cursor:pointer;">✕</span></div>
+        <p style="font-size:12px; color:#cbd5e1; line-height:1.5;">Unlock 40Hz Gamma Deep Study waves, unlimited focus timers, custom themes & cloud streak sync.</p>
+        <div style="display:flex; gap:8px;">
+          <button class="btn active" style="flex:1; background:#f59e0b; border-color:#f59e0b;" onclick="alert('Ready to connect Paystack / Stripe checkout link!')">₦1,500 / Mo</button>
+          <button class="btn" style="flex:1;" onclick="alert('Ready to connect Paystack / Stripe checkout link!')">$2.99 / Mo</button>
+        </div>
+      </div>
+
+      <div class="dock">
+        <button class="btn active" onclick="setMode('calm', this)">432Hz</button>
+        <button class="btn" onclick="setMode('focus', this)">40Hz</button>
+        <button class="btn" id="soundBtn" onclick="toggleAudio()">Audio</button>
+        <button class="btn" onclick="togglePanel('dropDrawer')">Drop +</button>
+        <button class="btn" onclick="togglePanel('tuneDrawer')">Tune</button>
+      </div>
     </div>
   </div>
 
   <script>
     const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
-    let W, H, pts = [], state = 'calm', holding = false, seconds = 0, phase = 0;
+    let W, H, pts = [], mode = 'calm', baseHue = 195, holding = false, seconds = Number(localStorage.getItem('pulse_sec') || 0), phase = 0;
     let audioCtx = null, oscL = null, oscR = null, gain = null, audioOn = false;
 
+    const feed = [
+      '✨ "Locking in for 2AM exam prep — Lagos"',
+      '🌊 "Taking 60 seconds to breathe after work"',
+      '⚡ "40Hz focus mode while coding — Abeokuta"',
+      '🌙 "Letting go of overthinking tonight"'
+    ];
+    let feedIdx = 0;
+
+    document.getElementById('streak').innerText = seconds + 's Reset';
     function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
     window.addEventListener('resize', resize); resize();
 
     for (let i = 0; i < 80; i++) {
-      const angle = (i / 80) * Math.PI * 2;
-      pts.push({ angle, dist: 60 + Math.random() * 110, speed: 0.004 + Math.random() * 0.006, size: 1.5 + Math.random() * 1.5 });
+      pts.push({ angle: (i / 80) * Math.PI * 2, dist: 65 + Math.random() * 110, speed: 0.004 + Math.random() * 0.006, size: 1.6 + Math.random() * 1.4 });
     }
 
-    function setState(s, btn) {
-      state = s;
-      document.querySelectorAll('.dock button').forEach(b => { if (b.id !== 'soundBtn') b.classList.remove('active'); });
+    function togglePanel(id) {
+      ['dropDrawer', 'tuneDrawer', 'proDrawer'].forEach(d => {
+        if (d !== id) document.getElementById(d).classList.add('hidden');
+      });
+      document.getElementById(id).classList.toggle('hidden');
+    }
+
+    function setTheme(hue, hex, el) {
+      baseHue = hue;
+      document.documentElement.style.setProperty('--accent', hex);
+      document.querySelectorAll('.dot-btn').forEach(d => d.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function setMode(m, btn) {
+      mode = m;
+      document.querySelectorAll('.dock .btn').forEach(b => { if (!['soundBtn'].includes(b.id) && !b.onclick.toString().includes('togglePanel')) b.classList.remove('active'); });
       btn.classList.add('active');
       updateFreq();
     }
 
     function updateFreq() {
       if (!audioCtx || !oscL) return;
-      const base = state === 'calm' ? 216 : 200;
-      const beat = state === 'calm' ? 4 : 40; // 4Hz Theta Calm vs 40Hz Gamma Focus
+      const base = mode === 'calm' ? 216 : 200;
+      const beat = mode === 'calm' ? 4 : 40;
       oscL.frequency.setTargetAtTime(base, audioCtx.currentTime, 0.1);
       oscR.frequency.setTargetAtTime(base + beat, audioCtx.currentTime, 0.1);
     }
@@ -80,67 +153,10 @@
         oscL.start(); oscR.start(); updateFreq();
       }
       audioOn = !audioOn;
-      btn.innerText = audioOn ? 'Audio: On' : 'Audio: Off';
       btn.classList.toggle('active', audioOn);
       gain.gain.setTargetAtTime(audioOn ? 0.12 : 0, audioCtx.currentTime, 0.15);
     }
 
-    window.addEventListener('pointerdown', e => {
-      if (e.target !== canvas) return;
-      holding = true;
-      if (navigator.vibrate) navigator.vibrate(25);
-    });
-    window.addEventListener('pointerup', () => { holding = false; });
-
-    setInterval(() => {
-      if (holding) {
-        seconds++;
-        document.getElementById('streak').innerText = seconds + 's Reset';
-      }
-    }, 1000);
-
-    function loop() {
-      ctx.fillStyle = 'rgba(3, 4, 8, 0.22)';
-      ctx.fillRect(0, 0, W, H);
-      phase += holding ? 0.025 : 0.012;
-      const breath = (Math.sin(phase) + 1) / 2; // 0 to 1 smooth wave
-
-      const title = document.getElementById('cueTitle');
-      if (holding) {
-        title.innerText = breath > 0.5 ? 'Inhale slowly...' : 'Exhale & release...';
-      } else {
-        title.innerText = 'Hold to breathe.';
-      }
-
-      const cx = W / 2, cy = H / 2;
-      const hue = state === 'calm' ? 195 : 275;
-      const expand = holding ? 0.6 + breath * 1.1 : 0.8 + breath * 0.25;
-
-      let coords = [];
-      for (let i = 0; i < pts.length; i++) {
-        let p = pts[i];
-        p.angle += p.speed * (state === 'focus' ? 1.8 : 1);
-        const r = p.dist * expand;
-        const x = cx + Math.cos(p.angle) * r;
-        const y = cy + Math.sin(p.angle) * r;
-        coords.push({ x, y });
-
-        ctx.beginPath(); ctx.arc(x, y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `hsl(${hue}, 90%, 65%)`; ctx.fill();
-      }
-
-      for (let i = 0; i < coords.length; i++) {
-        for (let j = i + 1; j < coords.length; j++) {
-          const d = Math.hypot(coords[i].x - coords[j].x, coords[i].y - coords[j].y);
-          if (d < 85) {
-            ctx.beginPath(); ctx.moveTo(coords[i].x, coords[i].y); ctx.lineTo(coords[j].x, coords[j].y);
-            ctx.strokeStyle = `hsla(${hue}, 90%, 60%, ${(1 - d / 85) * 0.3})`; ctx.stroke();
-          }
-        }
-      }
-      requestAnimationFrame(loop);
-    }
-    loop();
-  </script>
-</body>
-</html>
+    function sendThought() {
+      const val = document.getElementById('thoughtInput').value.trim();
+      if (!val) return;
