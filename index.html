@@ -3,56 +3,132 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study — Turn lecture notes into exam prep</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>Study — Exam Prep Workspace</title>
+  <style>
+    :root { --bg:#09090b; --card:#121215; --border:#27272a; --text:#fafafa; --muted:#a1a1aa; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    body {
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255,255,255,0.09), transparent), radial-gradient(#27272a 1px, transparent 1px);
+      background-size: 100% 100%, 22px 22px;
+    }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 18px 16px 70px; }
+    .nav { display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:32px; }
+    .brand { display:flex; align-items:center; gap:8px; font-weight:700; font-size:0.95rem; }
+    .dot { width:8px; height:8px; border-radius:50%; background:#fff; box-shadow:0 0 8px #fff; }
+    .btn-sm { background:transparent; border:1px solid var(--border); color:var(--muted); font-size:0.75rem; padding:6px 11px; border-radius:6px; cursor:pointer; }
+    .auth { max-width:390px; margin:16px auto 0; }
+    .pill { display:inline-block; font-size:0.7rem; color:var(--muted); background:var(--card); border:1px solid var(--border); padding:4px 10px; border-radius:999px; margin-bottom:12px; }
+    h1 { font-size:1.6rem; font-weight:700; letter-spacing:-0.03em; margin-bottom:8px; }
+    .sub { font-size:0.86rem; color:var(--muted); line-height:1.5; margin-bottom:22px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:16px; }
+    label { display:block; font-size:0.76rem; color:var(--muted); margin-bottom:6px; }
+    input, textarea { width:100%; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:8px; font-size:0.88rem; margin-bottom:14px; outline:none; }
+    input:focus, textarea:focus { border-color:#71717a; }
+    .btn-white { width:100%; background:#fff; color:#09090b; border:none; font-size:0.86rem; font-weight:600; padding:11px; border-radius:8px; cursor:pointer; }
+    .tabs { display:flex; gap:8px; border-bottom:1px solid var(--border); margin-bottom:14px; }
+    .tab { background:none; border:none; border-bottom:2px solid transparent; color:var(--muted); font-size:0.82rem; padding:8px 10px; cursor:pointer; }
+    .tab.active { color:#fff; border-bottom-color:#fff; }
+    .row { padding:12px 0; border-bottom:1px solid var(--border); font-size:0.86rem; line-height:1.5; }
+    .row:last-child { border-bottom:none; }
+    .opt { display:block; width:100%; text-align:left; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:8px; font-size:0.82rem; margin-top:8px; cursor:pointer; }
+    .opt.ok { border-color:#22c55e; background:rgba(34,197,94,0.15); color:#86efac; }
+    .opt.no { border-color:#ef4444; background:rgba(239,68,68,0.15); color:#fca5a5; }
+    .hidden { display:none; }
+  </style>
 </head>
 <body>
   <div class="wrap">
     <nav class="nav">
-      <div class="brand"><span class="brand-dot"></span> Study</div>
-      <div style="display:flex; gap:10px; align-items:center;">
-        <span id="userBadge" style="font-size:0.78rem; color:var(--muted);"></span>
-        <button class="btn-ghost hidden" id="logoutBtn" onclick="logout()">Sign out</button>
+      <div class="brand"><span class="dot"></span> Study</div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span id="badge" style="font-size:0.75rem; color:var(--muted);"></span>
+        <button class="btn-sm hidden" id="outBtn" onclick="logout()">Sign out</button>
       </div>
     </nav>
 
-    <section id="authGate" class="auth-box">
-      <div class="auth-header">
-        <span class="pill-tag">Student Workspace</span>
+    <section id="gate" class="auth">
+      <div style="text-align:center;">
+        <span class="pill">Student Workspace</span>
         <h1>Sign in to Study</h1>
-        <p>Turn messy lecture handouts and notes into structured summaries and practice tests.</p>
+        <p class="sub">Turn messy lecture handouts and notes into structured summaries and practice tests.</p>
       </div>
-
-      <form class="card" onsubmit="handleLogin(event)">
-        <label class="label">Full name</label>
-        <input class="input" type="text" id="studentName" placeholder="e.g. Tunde Adeyemi" required />
-        <label class="label">Email address</label>
-        <input class="input" type="email" id="studentEmail" placeholder="you@university.edu" required />
+      <form class="card" onsubmit="login(event)">
+        <label>Full name</label>
+        <input type="text" id="uName" placeholder="e.g. Tunde Adeyemi" required />
+        <label>Email address</label>
+        <input type="email" id="uMail" placeholder="you@university.edu" required />
         <button class="btn-white" type="submit">Continue</button>
       </form>
     </section>
 
-    <main id="appDashboard" class="hidden">
+    <main id="dash" class="hidden">
       <section class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span class="label" style="margin:0;">Paste lecture notes</span>
-          <button class="btn-ghost" onclick="loadDemo()">Try sample notes</button>
+          <label style="margin:0;">Paste lecture notes</label>
+          <button class="btn-sm" onclick="demo()">Try sample notes</button>
         </div>
-        <textarea class="input" id="notesBox" rows="4" placeholder="Paste your handout text, definitions, or key topics..."></textarea>
-        <button class="btn-white" onclick="synthesize()">Generate Study Guide</button>
+        <textarea id="notes" rows="4" placeholder="Paste your handout text, definitions, or key topics..."></textarea>
+        <button class="btn-white" onclick="build()">Generate Study Guide</button>
       </section>
 
-      <div id="workspace" class="hidden">
+      <div id="work" class="hidden">
         <div class="tabs">
-          <button class="tab active" id="tab-notes" onclick="setTab('notes')">Key Notes</button>
-          <button class="tab" id="tab-quiz" onclick="setTab('quiz')">Practice Quiz</button>
+          <button class="tab active" id="t-notes" onclick="tab('notes')">Key Notes</button>
+          <button class="tab" id="t-quiz" onclick="tab('quiz')">Practice Quiz</button>
         </div>
-        <div id="panel-notes" class="card"></div>
-        <div id="panel-quiz" class="card hidden"></div>
+        <div id="p-notes" class="card"></div>
+        <div id="p-quiz" class="card hidden"></div>
       </div>
     </main>
   </div>
 
-  <script src="app.js"></script>
+  <script>
+    let user = JSON.parse(localStorage.getItem('st_u') || 'null');
+    let xp = Number(localStorage.getItem('st_xp') || 0);
+
+    function render() {
+      document.getElementById('gate').classList.toggle('hidden', !!user);
+      document.getElementById('dash').classList.toggle('hidden', !user);
+      document.getElementById('outBtn').classList.toggle('hidden', !user);
+      document.getElementById('badge').innerText = user ? `${user.name} • ${xp} XP` : '';
+    }
+    function login(e) {
+      e.preventDefault();
+      user = { name: document.getElementById('uName').value.trim(), email: document.getElementById('uMail').value.trim() };
+      localStorage.setItem('st_u', JSON.stringify(user));
+      render();
+    }
+    function logout() { localStorage.removeItem('st_u'); user = null; render(); }
+    function demo() {
+      document.getElementById('notes').value = "Distributed Consensus allows servers to agree on data values despite failures.\nVector Embeddings map text into numerical space so AI searches by meaning.\nSpaced Repetition strengthens memory recall by reviewing concepts before forgetting.";
+      build();
+    }
+    function tab(k) {
+      ['notes','quiz'].forEach(x => {
+        document.getElementById('p-'+x).classList.toggle('hidden', x !== k);
+        document.getElementById('t-'+x).classList.toggle('active', x === k);
+      });
+    }
+    function build() {
+      const raw = document.getElementById('notes').value.trim();
+      if (!raw) return;
+      const lines = raw.split(/\.\s+|\n+/).map(s => s.trim()).filter(s => s.length > 10);
+      document.getElementById('p-notes').innerHTML = lines.map((l, i) => `<div class="row"><strong>0${i+1} • ${l.split(' ').slice(0,2).join(' ')}</strong><br>${l}.</div>`).join('');
+      document.getElementById('p-quiz').innerHTML = lines.slice(0,3).map((l, i) => {
+        const ans = l.split(' ').slice(0,2).join(' ');
+        const opts = [ans, 'Static Cache', 'Manual Index'].sort(() => Math.random() - 0.5);
+        return `<div class="row"><p>${i+1}. "${l.replace(ans, '______')}"</p>` + opts.map(o => `<button class="opt" onclick="grade(this, ${o===ans})">${o}</button>`).join('') + `</div>`;
+      }).join('');
+      xp += 25; localStorage.setItem('st_xp', xp); render();
+      document.getElementById('work').classList.remove('hidden'); tab('notes');
+    }
+    function grade(b, ok) {
+      if (b.parentElement.dataset.d) return;
+      b.parentElement.dataset.d = '1'; b.classList.add(ok ? 'ok' : 'no');
+      if (ok) { xp += 50; localStorage.setItem('st_xp', xp); render(); }
+    }
+    render();
+  </script>
 </body>
 </html>
