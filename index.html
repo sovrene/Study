@@ -2,222 +2,227 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study OS — AI Learning & Exam Engine</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Study OS — Cognitive Workspace</title>
   <style>
     :root {
-      --bg: #05070f;
-      --surface: #0d1224;
-      --surface-2: #141c36;
-      --border: rgba(99, 102, 241, 0.25);
-      --primary: #6366f1;
-      --cyan: #06b6d4;
-      --pink: #ec4899;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --green: #10b981;
-      --red: #f43f5e;
+      --bg: #09090b;
+      --panel: #111114;
+      --panel-hover: #18181c;
+      --border: #27272a;
+      --border-focus: #6366f1;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.25);
+      --teal: #14b8a6;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
+
     body {
-      background: radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.16), transparent 40%),
-                  radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.14), transparent 40%),
-                  var(--bg);
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
       color: var(--text);
       min-height: 100vh;
-      padding: 16px 14px 70px;
+      padding: 14px 14px 80px;
     }
-    .app { max-width: 720px; margin: 0 auto; }
 
-    /* Header */
-    .topbar {
+    .shell { max-width: 760px; margin: 0 auto; }
+
+    /* Precision Top Nav */
+    .nav {
       display: flex; justify-content: space-between; align-items: center;
-      background: rgba(13, 18, 36, 0.85); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 16px;
-      padding: 12px 16px; margin-bottom: 16px;
+      padding: 10px 14px;
+      background: rgba(17, 17, 20, 0.85);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 14px;
+      position: sticky; top: 10px; z-index: 40;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .badge-icon {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--primary), var(--cyan));
-      display: grid; place-items: center; font-weight: 900; font-size: 18px;
+    .nav-left { display: flex; align-items: center; gap: 10px; }
+    .mark {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #14b8a6);
+      display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #fff;
     }
-    .brand h1 { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.3px; }
-    .brand p { font-size: 0.7rem; color: var(--cyan); font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
-    .hud-right { display: flex; align-items: center; gap: 8px; }
-    .stat-pill {
-      background: var(--surface-2); border: 1px solid var(--border);
-      padding: 6px 11px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; color: #c7d2fe;
-    }
-    .icon-btn {
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      width: 34px; height: 34px; border-radius: 10px; cursor: pointer; font-size: 15px;
-    }
+    .title-group h1 { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.02em; }
+    .status-dot { display: inline-flex; align-items: center; gap: 5px; font-size: 0.68rem; color: var(--muted); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px var(--teal); }
+    .dot.live { background: #818cf8; box-shadow: 0 0 8px #818cf8; }
 
-    /* API Drawer */
+    .nav-actions { display: flex; gap: 6px; align-items: center; }
+    .pill-btn {
+      background: var(--panel-hover); border: 1px solid var(--border);
+      color: var(--text); font-size: 0.75rem; font-weight: 600;
+      padding: 6px 10px; border-radius: 8px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill-btn:active { transform: scale(0.97); }
+
+    /* Bento Telemetry Strip */
+    .bento-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px;
+    }
+    .stat-label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dim); font-weight: 600; }
+    .stat-val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    /* Config Drawer */
     .drawer {
-      background: var(--surface); border: 1px solid var(--cyan);
-      border-radius: 16px; padding: 14px; margin-bottom: 16px;
+      background: var(--panel); border: 1px solid var(--accent);
+      border-radius: 14px; padding: 14px; margin-bottom: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
     }
-    .drawer h3 { font-size: 0.85rem; color: var(--cyan); margin-bottom: 6px; }
-    .drawer p { font-size: 0.75rem; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
-    .input-row { display: flex; gap: 8px; }
-    input[type="password"], input[type="text"] {
+    .drawer-title { font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; color: #a5b4fc; }
+    .drawer-sub { font-size: 0.74rem; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+    .field-row { display: flex; gap: 8px; }
+    input {
       flex: 1; background: var(--bg); border: 1px solid var(--border);
-      color: var(--text); padding: 9px 12px; border-radius: 10px; font-size: 0.82rem; outline: none;
+      color: var(--text); padding: 8px 11px; border-radius: 8px; font-size: 0.8rem; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+
+    /* Command Composer */
+    .composer {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 14px;
+    }
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .preset-group { display: flex; gap: 6px; overflow-x: auto; }
+    .preset {
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+      font-size: 0.72rem; font-weight: 600; padding: 5px 10px; border-radius: 6px;
+      cursor: pointer; white-space: nowrap; transition: 0.15s;
+    }
+    .preset:hover, .preset.active { border-color: var(--accent); color: var(--text); }
+
+    .upload-label {
+      font-size: 0.72rem; font-weight: 600; color: var(--teal);
+      background: rgba(20, 184, 166, 0.1); border: 1px solid rgba(20, 184, 166, 0.3);
+      padding: 5px 10px; border-radius: 6px; cursor: pointer;
     }
 
-    /* Card Box */
-    .panel {
-      background: rgba(13, 18, 36, 0.85); border: 1px solid var(--border);
-      border-radius: 18px; padding: 16px; margin-bottom: 16px;
-    }
-    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 8px; }
-    .chip {
-      background: var(--surface-2); border: 1px solid var(--border); color: #e2e8f0;
-      padding: 6px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
-      white-space: nowrap; cursor: pointer;
-    }
-    .chip:hover { border-color: var(--cyan); }
     textarea {
       width: 100%; background: var(--bg); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px; color: var(--text); font-size: 0.88rem;
-      line-height: 1.5; resize: vertical; outline: none;
+      border-radius: 10px; padding: 12px; color: var(--text);
+      font-size: 0.86rem; line-height: 1.55; resize: vertical; outline: none;
     }
-    textarea:focus { border-color: var(--primary); }
-    .actions { display: flex; gap: 10px; margin-top: 12px; }
-    .btn-primary {
-      flex: 1; background: linear-gradient(135deg, var(--primary), var(--pink));
-      border: none; color: #fff; font-weight: 700; font-size: 0.9rem;
-      padding: 12px; border-radius: 12px; cursor: pointer;
-    }
-    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
-    .btn-sec {
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--cyan);
-      font-weight: 700; font-size: 0.82rem; padding: 12px 14px; border-radius: 12px; cursor: pointer;
-    }
+    textarea:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px var(--accent-glow); }
 
-    /* Tabs */
-    .tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      background: var(--surface); padding: 5px; border-radius: 14px;
-      border: 1px solid var(--border); margin-bottom: 14px;
+    .composer-footer { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-exec {
+      flex: 1; background: var(--accent); border: none; color: #fff;
+      font-weight: 600; font-size: 0.85rem; padding: 11px 16px;
+      border-radius: 10px; cursor: pointer; transition: opacity 0.15s;
     }
-    .tab {
+    .btn-exec:hover { opacity: 0.92; }
+    .btn-exec:disabled { opacity: 0.5; cursor: wait; }
+
+    /* Segmented Control */
+    .seg-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 4px; border-radius: 12px; margin-bottom: 14px;
+    }
+    .seg {
       background: transparent; border: none; color: var(--muted);
-      font-size: 0.78rem; font-weight: 700; padding: 9px 4px; border-radius: 10px; cursor: pointer;
+      font-size: 0.76rem; font-weight: 600; padding: 8px 4px;
+      border-radius: 8px; cursor: pointer; transition: 0.15s;
     }
-    .tab.active { background: var(--primary); color: #fff; }
+    .seg.active { background: var(--panel-hover); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.4); border: 1px solid var(--border); }
 
-    /* Nodes */
-    .node {
-      background: var(--surface-2); border-left: 3px solid var(--cyan);
-      padding: 12px; border-radius: 10px; margin-bottom: 10px; font-size: 0.86rem; line-height: 1.5;
+    /* Knowledge Graph Nodes */
+    .concept-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; margin-bottom: 10px;
     }
-    .node strong { color: var(--cyan); display: block; font-size: 0.78rem; margin-bottom: 3px; text-transform: uppercase; }
+    .concept-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .concept-tag { font-size: 0.72rem; font-weight: 700; color: #818cf8; text-transform: uppercase; letter-spacing: 0.04em; }
+    .ask-mini {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      font-size: 0.68rem; padding: 3px 8px; border-radius: 5px; cursor: pointer;
+    }
+    .concept-body { font-size: 0.85rem; color: #e4e4e7; line-height: 1.55; }
 
-    /* Flip Cards */
-    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 560px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
-    .card-3d { height: 150px; perspective: 1000px; cursor: pointer; }
-    .card-inner {
-      position: relative; width: 100%; height: 100%;
-      transition: transform 0.6s; transform-style: preserve-3d;
+    /* Spaced Repetition Flashcard Engine */
+    .sr-stage {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px 16px; text-align: center;
     }
-    .card-3d.flipped .card-inner { transform: rotateY(180deg); }
-    .face {
-      position: absolute; inset: 0; backface-visibility: hidden;
-      border-radius: 14px; padding: 16px;
-      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    .sr-meta { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--dim); margin-bottom: 14px; }
+    .sr-box {
+      min-height: 150px; display: flex; flex-direction: column; justify-content: center;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; margin-bottom: 14px; cursor: pointer;
     }
-    .front { background: var(--surface-2); border: 1px solid var(--primary); }
-    .back { background: #0f292e; border: 1px solid var(--cyan); transform: rotateY(180deg); font-size: 0.84rem; line-height: 1.45; }
+    .sr-prompt { font-size: 1rem; font-weight: 700; line-height: 1.4; }
+    .sr-answer { font-size: 0.86rem; color: #d4d4d8; line-height: 1.5; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+    .sr-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .rate-btn {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      padding: 9px 4px; border-radius: 8px; font-size: 0.72rem; font-weight: 600; cursor: pointer;
+    }
+    .rate-btn span { display: block; font-size: 0.62rem; color: var(--dim); margin-top: 2px; }
 
-    /* Quiz */
-    .q-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-    .q-text { font-size: 0.88rem; font-weight: 600; margin-bottom: 10px; }
-    .opt {
-      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); padding: 10px 12px; border-radius: 9px; text-align: left;
-      font-size: 0.82rem; margin-bottom: 6px; cursor: pointer; display: block;
+    /* Exam Simulator */
+    .exam-item { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .exam-q { font-size: 0.86rem; font-weight: 600; margin-bottom: 10px; line-height: 1.45; }
+    .choice {
+      width: 100%; text-align: left; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 0.8rem;
+      margin-bottom: 6px; cursor: pointer; display: block;
     }
-    .opt.ok { background: rgba(16, 185, 129, 0.22); border-color: var(--green); color: #6ee7b7; }
-    .opt.no { background: rgba(244, 63, 94, 0.22); border-color: var(--red); color: #fda4af; }
+    .choice.correct { border-color: var(--teal); background: rgba(20, 184, 166, 0.14); color: #5eead4; }
+    .choice.wrong { border-color: var(--rose); background: rgba(244, 63, 94, 0.14); color: #fda4af; }
 
-    /* Saved Library */
-    .saved-item {
+    /* Database Vault */
+    .db-row {
       display: flex; justify-content: space-between; align-items: center;
-      background: var(--surface-2); padding: 11px 14px; border-radius: 10px; margin-bottom: 8px;
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 12px 14px; border-radius: 12px; margin-bottom: 8px;
     }
     .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <div class="badge-icon">⚡</div>
-        <div>
-          <h1>Study OS v2</h1>
-          <p id="engineMode">Local Engine Ready</p>
+  <div class="shell">
+    <!-- Sticky Precision Header -->
+    <nav class="nav">
+      <div class="nav-left">
+        <div class="mark">S</div>
+        <div class="title-group">
+          <h1>Study OS <span style="color:var(--dim); font-weight:500;">v3.0</span></h1>
+          <div class="status-dot"><span class="dot" id="netDot"></span><span id="netText">Local IndexedDB</span></div>
         </div>
       </div>
-      <div class="hud-right">
-        <div class="stat-pill">🔥 <span id="xpVal">0</span> XP</div>
-        <button class="icon-btn" onclick="toggleSettings()" title="Connect Real AI Backend">⚙️</button>
+      <div class="nav-actions">
+        <button class="pill-btn" id="timerBtn" onclick="toggleFocus()">⏱ 25:00</button>
+        <button class="pill-btn" onclick="toggleConfig()">⚙️ API</button>
       </div>
-    </header>
+    </nav>
 
-    <!-- Serverless AI Backend Config -->
-    <section id="settingsDrawer" class="drawer hidden">
-      <h3>🔌 Connect Live Gemini AI Backend (Optional)</h3>
-      <p>Paste a free Google AI Studio (Gemini) API key to upgrade from local NLP to live LLM synthesis. Stored privately in your browser only.</p>
-      <div class="input-row">
-        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
-        <button class="btn-sec" onclick="saveApiKey()">Save</button>
+    <!-- Bento Telemetry -->
+    <div class="bento-stats">
+      <div class="stat-card">
+        <div class="stat-label">Mastery XP</div>
+        <div class="stat-val" id="xpStat">0</div>
       </div>
-    </section>
-
-    <!-- Main Input -->
-    <section class="panel">
-      <div class="chips">
-        <button class="chip" onclick="loadDemo('ai')">🤖 AI & MCP</button>
-        <button class="chip" onclick="loadDemo('fin')">💳 FinTech</button>
-        <button class="chip" onclick="loadDemo('med')">🧬 Neurobiology</button>
+      <div class="stat-card">
+        <div class="stat-label">Recall Accuracy</div>
+        <div class="stat-val" id="accStat">—</div>
       </div>
-      <textarea id="noteBox" rows="4" placeholder="Paste lecture notes, textbook paragraphs, or tap a demo topic above..."></textarea>
-      <div class="actions">
-        <button class="btn-primary" id="runBtn" onclick="buildStudyPack()">⚡ Synthesize Study Pack</button>
-        <button class="btn-sec" id="timerBtn" onclick="toggleTimer()">⏱ 25:00</button>
-      </div>
-    </section>
-
-    <!-- Workspace -->
-    <div id="workspace" class="hidden">
-      <div class="tabs">
-        <button class="tab active" id="tab-notes" onclick="openTab('notes')">📌 Notes</button>
-        <button class="tab" id="tab-cards" onclick="openTab('cards')">🃏 Cards</button>
-        <button class="tab" id="tab-quiz" onclick="openTab('quiz')">🎯 Quiz</button>
-        <button class="tab" id="tab-vault" onclick="openTab('vault')">💾 Vault</button>
-      </div>
-
-      <div id="view-notes" class="panel"></div>
-      <div id="view-cards" class="hidden"><div class="grid-2" id="cardsGrid"></div></div>
-      <div id="view-quiz" class="panel hidden">
-        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-          <strong style="color:var(--cyan); font-size:0.9rem;">Exam Simulator</strong>
-          <span id="quizScore" style="font-size:0.8rem; color:#c7d2fe;">Score: 0/0</span>
-        </div>
-        <div id="quizList"></div>
-      </div>
-      <div id="view-vault" class="panel hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <strong style="font-size:0.9rem;">Saved Study Decks (Local DB)</strong>
-          <button class="chip" onclick="saveCurrentDeck()">+ Save Current</button>
-        </div>
-        <div id="vaultList"></div>
-      </div>
-    </div>
-  </div>
-
-  <script>
+      <div class="stat-card">
+        <div class="stat-label">Saved Courses</div>
