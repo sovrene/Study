@@ -1,5 +1,210 @@
 <!DOCTYPE html>
+<html <!DOCTYPE html>
 <html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study OS — Neural Learning Engine</title>
+  <style>
+    :root {
+      --bg: #060813;
+      --card: rgba(17, 24, 39, 0.78);
+      --border: rgba(139, 92, 246, 0.35);
+      --primary: #8b5cf6;
+      --secondary: #06b6d4;
+      --accent: #ec4899;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --success: #10b981;
+      --danger: #f43f5e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 18px 14px 60px;
+    }
+    .orb {
+      position: fixed; border-radius: 50%; filter: blur(85px); z-index: -1; opacity: 0.45;
+      animation: float 10s infinite alternate ease-in-out;
+    }
+    .orb-1 { width: 280px; height: 280px; background: var(--primary); top: -60px; left: -60px; }
+    .orb-2 { width: 260px; height: 260px; background: var(--secondary); bottom: 10%; right: -70px; animation-delay: 2s; }
+    .orb-3 { width: 200px; height: 200px; background: var(--accent); top: 45%; left: 25%; animation-delay: 4s; }
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(25px, 35px) scale(1.12); }
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    .hud {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 18px;
+      padding: 12px 16px; margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-pulse {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: grid; place-items: center; font-size: 18px;
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.6);
+    }
+    .brand h1 {
+      font-size: 1.15rem; font-weight: 800;
+      background: linear-gradient(90deg, #fff, #c4b5fd, #67e8f9);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand span { font-size: 0.7rem; color: var(--secondary); letter-spacing: 1px; text-transform: uppercase; display: block; }
+    .xp-pill {
+      background: rgba(139, 92, 246, 0.2); border: 1px solid rgba(139, 92, 246, 0.5);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; color: #ddd6fe;
+    }
+    .glass-panel {
+      background: var(--card); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 22px;
+      padding: 18px; margin-bottom: 18px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.45);
+    }
+    .demo-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chip {
+      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0; padding: 7px 12px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 600; cursor: pointer;
+    }
+    textarea {
+      width: 100%; background: rgba(6, 8, 19, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 14px;
+      padding: 14px; color: #f1f5f9; font-size: 0.9rem; line-height: 1.5; outline: none;
+    }
+    .btn-row { display: flex; gap: 10px; margin-top: 12px; }
+    .btn-main {
+      flex: 1; background: linear-gradient(135deg, var(--primary), var(--accent));
+      border: none; color: white; font-weight: 700; font-size: 0.92rem;
+      padding: 13px 18px; border-radius: 14px; cursor: pointer;
+      box-shadow: 0 8px 25px rgba(139, 92, 246, 0.45);
+    }
+    .btn-timer {
+      background: rgba(6, 182, 212, 0.16); border: 1px solid rgba(6, 182, 212, 0.5);
+      color: #67e8f9; font-weight: 700; font-size: 0.85rem;
+      padding: 13px 14px; border-radius: 14px; cursor: pointer; white-space: nowrap;
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: rgba(6, 8, 19, 0.75); padding: 6px; border-radius: 16px;
+      border: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .tab {
+      background: transparent; border: none; color: var(--muted);
+      font-weight: 700; font-size: 0.82rem; padding: 10px 6px; border-radius: 12px; cursor: pointer;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.4), rgba(6, 182, 212, 0.4));
+      color: #fff; border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .node-item {
+      display: flex; gap: 12px; align-items: flex-start;
+      background: rgba(255, 255, 255, 0.05); border-left: 3px solid var(--secondary);
+      padding: 12px 14px; border-radius: 12px; margin-bottom: 10px;
+      font-size: 0.88rem; line-height: 1.5;
+    }
+    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 560px) { .cards-grid { grid-template-columns: 1fr 1fr; } }
+    .flip-card { height: 155px; perspective: 1000px; cursor: pointer; }
+    .flip-inner {
+      position: relative; width: 100%; height: 100%;
+      transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-front, .flip-back {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      border-radius: 18px; padding: 18px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    }
+    .flip-front {
+      background: linear-gradient(145deg, rgba(30, 27, 75, 0.92), rgba(15, 23, 42, 0.96));
+      border: 1px solid rgba(139, 92, 246, 0.5);
+    }
+    .flip-back {
+      background: linear-gradient(145deg, rgba(6, 78, 59, 0.9), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--secondary); transform: rotateY(180deg);
+      font-size: 0.85rem; line-height: 1.45;
+    }
+    .tag-mini { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--secondary); margin-bottom: 6px; font-weight: 700; }
+    .q-box { background: rgba(6, 8, 19, 0.7); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+    .q-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 10px; line-height: 1.4; }
+    .opt-grid { display: grid; gap: 8px; }
+    .opt-btn {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0; padding: 10px 12px; border-radius: 10px; text-align: left;
+      font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .opt-btn.correct { background: rgba(16, 185, 129, 0.28); border-color: var(--success); color: #6ee7b7; }
+    .opt-btn.wrong { background: rgba(244, 63, 94, 0.28); border-color: var(--danger); color: #fda4af; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="container">
+    <header class="hud">
+      <div class="brand">
+        <div class="logo-pulse">⚡</div>
+        <div>
+          <h1>Study OS</h1>
+          <span>Neural Learning Engine</span>
+        </div>
+      </div>
+      <div class="xp-pill">🔥 <span id="xpCount">0 XP</span></div>
+    </header>
+
+    <section class="glass-panel">
+      <div class="demo-chips">
+        <button class="chip" onclick="loadSample('tech')">💻 AI & Cloud Demo</button>
+        <button class="chip" onclick="loadSample('biz')">📈 FinTech Demo</button>
+        <button class="chip" onclick="loadSample('bio')">🧬 Neurobiology Demo</button>
+      </div>
+      <textarea id="notesInput" rows="4" placeholder="Tap a demo pack above or paste your own lecture notes here..."></textarea>
+      <div class="btn-row">
+        <button class="btn-main" onclick="synthesize()">✨ Synthesize Study Matrix</button>
+        <button class="btn-timer" id="timerBtn" onclick="toggleTimer()">⏱ 25:00</button>
+      </div>
+    </section>
+
+    <div id="outputZone" class="hidden">
+      <div class="tabs">
+        <button class="tab active" id="t-nodes" onclick="setTab('nodes')">🧠 Key Nodes</button>
+        <button class="tab" id="t-cards" onclick="setTab('cards')">🃏 3D Cards</button>
+        <button class="tab" id="t-quiz" onclick="setTab('quiz')">🎯 Exam Sim</button>
+      </div>
+
+      <div id="v-nodes" class="glass-panel"></div>
+
+      <div id="v-cards" class="hidden">
+        <p style="text-align:center; font-size:0.75rem; color:var(--muted); margin-bottom:10px;">Tap any card to flip in 3D (+15 XP)</p>
+        <div class="cards-grid" id="cardsGrid"></div>
+      </div>
+
+      <div id="v-quiz" class="glass-panel hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <strong style="font-size:0.95rem; color:#67e8f9;">Live Exam Simulation</strong>
+          <span id="scoreText" style="font-size:0.78rem; background:rgba(255,255,255,0.08); padding:4px 10px; border-radius:999px;">Score: 0/3</span>
+        </div>
+        <div id="quizBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const samples = {
+      tech: "Neural Networks learn patterns by adjusting weights across interconnected layers of nodes.\nModel Context Protocol allows AI agents to securely connect with local tools and external APIs.\nVector Databases store high-dimensional embeddings to enable ultra-fast semantic memory search.\nEdge Computing processes data locally on devices to eliminate cloud latency and protect privacy.",
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -154,16 +359,4 @@ SaaS delivers ready-to-use software applications directly through a web browser.
 
     function checkAns(btn, isCorrect, total) {
       const parent = btn.parentElement;
-      if (parent.dataset.answered) return;
-      parent.dataset.answered = 'true';
-      if (isCorrect === 'true') {
-        btn.classList.add('bg-emerald-600', 'border-emerald-400', 'text-white');
-        score++;
-        document.getElementById('scoreBadge').innerText = `Score: ${score} / ${total}`;
-      } else {
-        btn.classList.add('bg-rose-600', 'border-rose-400', 'text-white');
-      }
-    }
-  </script>
-</body>
-</html>
+      if (parent.dataset.answered) 
