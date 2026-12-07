@@ -1,362 +1,223 @@
 <!DOCTYPE html>
-<html <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study OS — Neural Learning Engine</title>
+  <title>Study OS — AI Learning & Exam Engine</title>
   <style>
     :root {
-      --bg: #060813;
-      --card: rgba(17, 24, 39, 0.78);
-      --border: rgba(139, 92, 246, 0.35);
-      --primary: #8b5cf6;
-      --secondary: #06b6d4;
-      --accent: #ec4899;
+      --bg: #05070f;
+      --surface: #0d1224;
+      --surface-2: #141c36;
+      --border: rgba(99, 102, 241, 0.25);
+      --primary: #6366f1;
+      --cyan: #06b6d4;
+      --pink: #ec4899;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --success: #10b981;
-      --danger: #f43f5e;
+      --green: #10b981;
+      --red: #f43f5e;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      background-color: var(--bg);
+      background: radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.16), transparent 40%),
+                  radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.14), transparent 40%),
+                  var(--bg);
       color: var(--text);
       min-height: 100vh;
-      overflow-x: hidden;
-      padding: 18px 14px 60px;
+      padding: 16px 14px 70px;
     }
-    .orb {
-      position: fixed; border-radius: 50%; filter: blur(85px); z-index: -1; opacity: 0.45;
-      animation: float 10s infinite alternate ease-in-out;
-    }
-    .orb-1 { width: 280px; height: 280px; background: var(--primary); top: -60px; left: -60px; }
-    .orb-2 { width: 260px; height: 260px; background: var(--secondary); bottom: 10%; right: -70px; animation-delay: 2s; }
-    .orb-3 { width: 200px; height: 200px; background: var(--accent); top: 45%; left: 25%; animation-delay: 4s; }
-    @keyframes float {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(25px, 35px) scale(1.12); }
-    }
-    .container { max-width: 720px; margin: 0 auto; }
-    .hud {
+    .app { max-width: 720px; margin: 0 auto; }
+
+    /* Header */
+    .topbar {
       display: flex; justify-content: space-between; align-items: center;
-      background: var(--card); backdrop-filter: blur(16px);
-      border: 1px solid var(--border); border-radius: 18px;
-      padding: 12px 16px; margin-bottom: 18px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      background: rgba(13, 18, 36, 0.85); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px 16px; margin-bottom: 16px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .logo-pulse {
-      width: 36px; height: 36px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
-      display: grid; place-items: center; font-size: 18px;
-      box-shadow: 0 0 18px rgba(139, 92, 246, 0.6);
+    .badge-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      display: grid; place-items: center; font-weight: 900; font-size: 18px;
     }
-    .brand h1 {
-      font-size: 1.15rem; font-weight: 800;
-      background: linear-gradient(90deg, #fff, #c4b5fd, #67e8f9);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    .brand h1 { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.3px; }
+    .brand p { font-size: 0.7rem; color: var(--cyan); font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
+    .hud-right { display: flex; align-items: center; gap: 8px; }
+    .stat-pill {
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; color: #c7d2fe;
     }
-    .brand span { font-size: 0.7rem; color: var(--secondary); letter-spacing: 1px; text-transform: uppercase; display: block; }
-    .xp-pill {
-      background: rgba(139, 92, 246, 0.2); border: 1px solid rgba(139, 92, 246, 0.5);
-      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; color: #ddd6fe;
+    .icon-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      width: 34px; height: 34px; border-radius: 10px; cursor: pointer; font-size: 15px;
     }
-    .glass-panel {
-      background: var(--card); backdrop-filter: blur(18px);
-      border: 1px solid var(--border); border-radius: 22px;
-      padding: 18px; margin-bottom: 18px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.45);
+
+    /* API Drawer */
+    .drawer {
+      background: var(--surface); border: 1px solid var(--cyan);
+      border-radius: 16px; padding: 14px; margin-bottom: 16px;
     }
-    .demo-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .drawer h3 { font-size: 0.85rem; color: var(--cyan); margin-bottom: 6px; }
+    .drawer p { font-size: 0.75rem; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+    .input-row { display: flex; gap: 8px; }
+    input[type="password"], input[type="text"] {
+      flex: 1; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 9px 12px; border-radius: 10px; font-size: 0.82rem; outline: none;
+    }
+
+    /* Card Box */
+    .panel {
+      background: rgba(13, 18, 36, 0.85); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; margin-bottom: 16px;
+    }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 8px; }
     .chip {
-      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #e2e8f0; padding: 7px 12px; border-radius: 999px;
-      font-size: 0.75rem; font-weight: 600; cursor: pointer;
+      background: var(--surface-2); border: 1px solid var(--border); color: #e2e8f0;
+      padding: 6px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
     }
+    .chip:hover { border-color: var(--cyan); }
     textarea {
-      width: 100%; background: rgba(6, 8, 19, 0.8);
-      border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 14px;
-      padding: 14px; color: #f1f5f9; font-size: 0.9rem; line-height: 1.5; outline: none;
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; color: var(--text); font-size: 0.88rem;
+      line-height: 1.5; resize: vertical; outline: none;
     }
-    .btn-row { display: flex; gap: 10px; margin-top: 12px; }
-    .btn-main {
-      flex: 1; background: linear-gradient(135deg, var(--primary), var(--accent));
-      border: none; color: white; font-weight: 700; font-size: 0.92rem;
-      padding: 13px 18px; border-radius: 14px; cursor: pointer;
-      box-shadow: 0 8px 25px rgba(139, 92, 246, 0.45);
+    textarea:focus { border-color: var(--primary); }
+    .actions { display: flex; gap: 10px; margin-top: 12px; }
+    .btn-primary {
+      flex: 1; background: linear-gradient(135deg, var(--primary), var(--pink));
+      border: none; color: #fff; font-weight: 700; font-size: 0.9rem;
+      padding: 12px; border-radius: 12px; cursor: pointer;
     }
-    .btn-timer {
-      background: rgba(6, 182, 212, 0.16); border: 1px solid rgba(6, 182, 212, 0.5);
-      color: #67e8f9; font-weight: 700; font-size: 0.85rem;
-      padding: 13px 14px; border-radius: 14px; cursor: pointer; white-space: nowrap;
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-sec {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--cyan);
+      font-weight: 700; font-size: 0.82rem; padding: 12px 14px; border-radius: 12px; cursor: pointer;
     }
+
+    /* Tabs */
     .tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      background: rgba(6, 8, 19, 0.75); padding: 6px; border-radius: 16px;
-      border: 1px solid var(--border); margin-bottom: 16px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: var(--surface); padding: 5px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
     }
     .tab {
       background: transparent; border: none; color: var(--muted);
-      font-weight: 700; font-size: 0.82rem; padding: 10px 6px; border-radius: 12px; cursor: pointer;
+      font-size: 0.78rem; font-weight: 700; padding: 9px 4px; border-radius: 10px; cursor: pointer;
     }
-    .tab.active {
-      background: linear-gradient(135deg, rgba(139, 92, 246, 0.4), rgba(6, 182, 212, 0.4));
-      color: #fff; border: 1px solid rgba(255, 255, 255, 0.2);
+    .tab.active { background: var(--primary); color: #fff; }
+
+    /* Nodes */
+    .node {
+      background: var(--surface-2); border-left: 3px solid var(--cyan);
+      padding: 12px; border-radius: 10px; margin-bottom: 10px; font-size: 0.86rem; line-height: 1.5;
     }
-    .node-item {
-      display: flex; gap: 12px; align-items: flex-start;
-      background: rgba(255, 255, 255, 0.05); border-left: 3px solid var(--secondary);
-      padding: 12px 14px; border-radius: 12px; margin-bottom: 10px;
-      font-size: 0.88rem; line-height: 1.5;
-    }
-    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    @media (min-width: 560px) { .cards-grid { grid-template-columns: 1fr 1fr; } }
-    .flip-card { height: 155px; perspective: 1000px; cursor: pointer; }
-    .flip-inner {
+    .node strong { color: var(--cyan); display: block; font-size: 0.78rem; margin-bottom: 3px; text-transform: uppercase; }
+
+    /* Flip Cards */
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 560px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .card-3d { height: 150px; perspective: 1000px; cursor: pointer; }
+    .card-inner {
       position: relative; width: 100%; height: 100%;
-      transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
-      transform-style: preserve-3d;
+      transition: transform 0.6s; transform-style: preserve-3d;
     }
-    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
-    .flip-front, .flip-back {
+    .card-3d.flipped .card-inner { transform: rotateY(180deg); }
+    .face {
       position: absolute; inset: 0; backface-visibility: hidden;
-      border-radius: 18px; padding: 18px;
+      border-radius: 14px; padding: 16px;
       display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
     }
-    .flip-front {
-      background: linear-gradient(145deg, rgba(30, 27, 75, 0.92), rgba(15, 23, 42, 0.96));
-      border: 1px solid rgba(139, 92, 246, 0.5);
+    .front { background: var(--surface-2); border: 1px solid var(--primary); }
+    .back { background: #0f292e; border: 1px solid var(--cyan); transform: rotateY(180deg); font-size: 0.84rem; line-height: 1.45; }
+
+    /* Quiz */
+    .q-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .q-text { font-size: 0.88rem; font-weight: 600; margin-bottom: 10px; }
+    .opt {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 12px; border-radius: 9px; text-align: left;
+      font-size: 0.82rem; margin-bottom: 6px; cursor: pointer; display: block;
     }
-    .flip-back {
-      background: linear-gradient(145deg, rgba(6, 78, 59, 0.9), rgba(15, 23, 42, 0.96));
-      border: 1px solid var(--secondary); transform: rotateY(180deg);
-      font-size: 0.85rem; line-height: 1.45;
+    .opt.ok { background: rgba(16, 185, 129, 0.22); border-color: var(--green); color: #6ee7b7; }
+    .opt.no { background: rgba(244, 63, 94, 0.22); border-color: var(--red); color: #fda4af; }
+
+    /* Saved Library */
+    .saved-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--surface-2); padding: 11px 14px; border-radius: 10px; margin-bottom: 8px;
     }
-    .tag-mini { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--secondary); margin-bottom: 6px; font-weight: 700; }
-    .q-box { background: rgba(6, 8, 19, 0.7); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-    .q-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 10px; line-height: 1.4; }
-    .opt-grid { display: grid; gap: 8px; }
-    .opt-btn {
-      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #e2e8f0; padding: 10px 12px; border-radius: 10px; text-align: left;
-      font-size: 0.82rem; font-weight: 600; cursor: pointer;
-    }
-    .opt-btn.correct { background: rgba(16, 185, 129, 0.28); border-color: var(--success); color: #6ee7b7; }
-    .opt-btn.wrong { background: rgba(244, 63, 94, 0.28); border-color: var(--danger); color: #fda4af; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
-
-  <div class="container">
-    <header class="hud">
+  <div class="app">
+    <header class="topbar">
       <div class="brand">
-        <div class="logo-pulse">⚡</div>
+        <div class="badge-icon">⚡</div>
         <div>
-          <h1>Study OS</h1>
-          <span>Neural Learning Engine</span>
+          <h1>Study OS v2</h1>
+          <p id="engineMode">Local Engine Ready</p>
         </div>
       </div>
-      <div class="xp-pill">🔥 <span id="xpCount">0 XP</span></div>
+      <div class="hud-right">
+        <div class="stat-pill">🔥 <span id="xpVal">0</span> XP</div>
+        <button class="icon-btn" onclick="toggleSettings()" title="Connect Real AI Backend">⚙️</button>
+      </div>
     </header>
 
-    <section class="glass-panel">
-      <div class="demo-chips">
-        <button class="chip" onclick="loadSample('tech')">💻 AI & Cloud Demo</button>
-        <button class="chip" onclick="loadSample('biz')">📈 FinTech Demo</button>
-        <button class="chip" onclick="loadSample('bio')">🧬 Neurobiology Demo</button>
-      </div>
-      <textarea id="notesInput" rows="4" placeholder="Tap a demo pack above or paste your own lecture notes here..."></textarea>
-      <div class="btn-row">
-        <button class="btn-main" onclick="synthesize()">✨ Synthesize Study Matrix</button>
-        <button class="btn-timer" id="timerBtn" onclick="toggleTimer()">⏱ 25:00</button>
+    <!-- Serverless AI Backend Config -->
+    <section id="settingsDrawer" class="drawer hidden">
+      <h3>🔌 Connect Live Gemini AI Backend (Optional)</h3>
+      <p>Paste a free Google AI Studio (Gemini) API key to upgrade from local NLP to live LLM synthesis. Stored privately in your browser only.</p>
+      <div class="input-row">
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+        <button class="btn-sec" onclick="saveApiKey()">Save</button>
       </div>
     </section>
 
-    <div id="outputZone" class="hidden">
+    <!-- Main Input -->
+    <section class="panel">
+      <div class="chips">
+        <button class="chip" onclick="loadDemo('ai')">🤖 AI & MCP</button>
+        <button class="chip" onclick="loadDemo('fin')">💳 FinTech</button>
+        <button class="chip" onclick="loadDemo('med')">🧬 Neurobiology</button>
+      </div>
+      <textarea id="noteBox" rows="4" placeholder="Paste lecture notes, textbook paragraphs, or tap a demo topic above..."></textarea>
+      <div class="actions">
+        <button class="btn-primary" id="runBtn" onclick="buildStudyPack()">⚡ Synthesize Study Pack</button>
+        <button class="btn-sec" id="timerBtn" onclick="toggleTimer()">⏱ 25:00</button>
+      </div>
+    </section>
+
+    <!-- Workspace -->
+    <div id="workspace" class="hidden">
       <div class="tabs">
-        <button class="tab active" id="t-nodes" onclick="setTab('nodes')">🧠 Key Nodes</button>
-        <button class="tab" id="t-cards" onclick="setTab('cards')">🃏 3D Cards</button>
-        <button class="tab" id="t-quiz" onclick="setTab('quiz')">🎯 Exam Sim</button>
+        <button class="tab active" id="tab-notes" onclick="openTab('notes')">📌 Notes</button>
+        <button class="tab" id="tab-cards" onclick="openTab('cards')">🃏 Cards</button>
+        <button class="tab" id="tab-quiz" onclick="openTab('quiz')">🎯 Quiz</button>
+        <button class="tab" id="tab-vault" onclick="openTab('vault')">💾 Vault</button>
       </div>
 
-      <div id="v-nodes" class="glass-panel"></div>
-
-      <div id="v-cards" class="hidden">
-        <p style="text-align:center; font-size:0.75rem; color:var(--muted); margin-bottom:10px;">Tap any card to flip in 3D (+15 XP)</p>
-        <div class="cards-grid" id="cardsGrid"></div>
+      <div id="view-notes" class="panel"></div>
+      <div id="view-cards" class="hidden"><div class="grid-2" id="cardsGrid"></div></div>
+      <div id="view-quiz" class="panel hidden">
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+          <strong style="color:var(--cyan); font-size:0.9rem;">Exam Simulator</strong>
+          <span id="quizScore" style="font-size:0.8rem; color:#c7d2fe;">Score: 0/0</span>
+        </div>
+        <div id="quizList"></div>
       </div>
-
-      <div id="v-quiz" class="glass-panel hidden">
+      <div id="view-vault" class="panel hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <strong style="font-size:0.95rem; color:#67e8f9;">Live Exam Simulation</strong>
-          <span id="scoreText" style="font-size:0.78rem; background:rgba(255,255,255,0.08); padding:4px 10px; border-radius:999px;">Score: 0/3</span>
+          <strong style="font-size:0.9rem;">Saved Study Decks (Local DB)</strong>
+          <button class="chip" onclick="saveCurrentDeck()">+ Save Current</button>
         </div>
-        <div id="quizBox"></div>
+        <div id="vaultList"></div>
       </div>
     </div>
   </div>
 
   <script>
-    const samples = {
-      tech: "Neural Networks learn patterns by adjusting weights across interconnected layers of nodes.\nModel Context Protocol allows AI agents to securely connect with local tools and external APIs.\nVector Databases store high-dimensional embeddings to enable ultra-fast semantic memory search.\nEdge Computing processes data locally on devices to eliminate cloud latency and protect privacy.",
-
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NexaPulse — AI Study Command Center</title>
-  <script src="https://tailwindcss.com"></script>
-  <style>
-    .perspective { perspective: 1000px; }
-    .flip-inner { transition: transform 0.6s; transform-style: preserve-3d; }
-    .flipped { transform: rotateY(180deg); }
-    .backface-hidden { backface-visibility: hidden; }
-    .rotate-y-180 { transform: rotateY(180deg); }
-  </style>
-</head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans selection:bg-indigo-500 selection:text-white">
-  <div class="max-w-3xl mx-auto px-4 py-8">
-    <!-- Header -->
-    <header class="flex items-center justify-between border-b border-slate-800 pb-5 mb-6">
-      <div>
-        <span class="text-xs font-semibold uppercase tracking-widest text-indigo-400">Student Edition v1.0</span>
-        <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-          ⚡ NexaPulse Study Engine
-        </h1>
-      </div>
-      <button onclick="loadDemo()" class="bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-lg shadow-indigo-500/20 transition">
-        ✨ Load Demo Notes
-      </button>
-    </header>
-
-    <!-- Input Box -->
-    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6 mb-6 shadow-xl">
-      <label class="block text-sm font-medium text-slate-300 mb-2">Paste Lecture Notes or Key Concepts</label>
-      <textarea id="notesInput" rows="4" placeholder="Paste your notes here, or tap 'Load Demo Notes' at the top right..."
-        class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-slate-200 focus:outline-none focus:border-indigo-500"></textarea>
-      <div class="flex flex-wrap gap-3 mt-4">
-        <button onclick="generateStudyPack()" class="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 font-semibold py-2.5 px-5 rounded-xl text-sm transition shadow-lg">
-          🚀 Generate Study Pack
-        </button>
-        <button onclick="clearAll()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium py-2.5 px-4 rounded-xl text-sm transition">
-          Clear
-        </button>
-      </div>
-    </section>
-
-    <!-- Tabs -->
-    <div id="workspace" class="hidden space-y-6">
-      <div class="grid grid-cols-3 gap-2 bg-slate-900 p-1.5 rounded-xl border border-slate-800">
-        <button onclick="switchTab('summary')" id="tab-summary" class="tab-btn bg-indigo-600 text-white py-2 rounded-lg text-xs sm:text-sm font-semibold transition">📌 Summary</button>
-        <button onclick="switchTab('cards')" id="tab-cards" class="tab-btn text-slate-400 hover:text-white py-2 rounded-lg text-xs sm:text-sm font-semibold transition">🗂️ Flashcards</button>
-        <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn text-slate-400 hover:text-white py-2 rounded-lg text-xs sm:text-sm font-semibold transition">🎯 Exam Quiz</button>
-      </div>
-
-      <!-- Summary Panel -->
-      <div id="panel-summary" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-        <h2 class="text-lg font-bold text-indigo-300">Key Exam Takeaways</h2>
-        <ul id="summaryList" class="space-y-2.5 text-sm text-slate-300 list-disc pl-5"></ul>
-      </div>
-
-      <!-- Flashcards Panel -->
-      <div id="panel-cards" class="hidden space-y-4">
-        <p class="text-xs text-slate-400 text-center">Tap any card below to flip between Question & Answer</p>
-        <div id="cardsGrid" class="grid sm:grid-cols-2 gap-4"></div>
-      </div>
-
-      <!-- Quiz Panel -->
-      <div id="panel-quiz" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
-        <div class="flex justify-between items-center">
-          <h2 class="text-lg font-bold text-purple-300">Quick Practice Test</h2>
-          <span id="scoreBadge" class="text-xs bg-slate-800 px-3 py-1 rounded-full text-indigo-300 font-semibold">Score: 0 / 3</span>
-        </div>
-        <div id="quizContainer" class="space-y-4"></div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const demoText = `Cloud Computing delivers servers, storage, databases, and software over the internet.
-IaaS provides virtualized computing resources like virtual machines and networks.
-PaaS offers a managed environment so developers can deploy apps without managing servers.
-SaaS delivers ready-to-use software applications directly through a web browser.`;
-
-    let score = 0;
-
-    function loadDemo() {
-      document.getElementById('notesInput').value = demoText;
-      generateStudyPack();
-    }
-
-    function clearAll() {
-      document.getElementById('notesInput').value = '';
-      document.getElementById('workspace').classList.add('hidden');
-    }
-
-    function switchTab(name) {
-      ['summary', 'cards', 'quiz'].forEach(t => {
-        document.getElementById(`panel-${t}`).classList.add('hidden');
-        document.getElementById(`tab-${t}`).classList.remove('bg-indigo-600', 'text-white');
-        document.getElementById(`tab-${t}`).classList.add('text-slate-400');
-      });
-      document.getElementById(`panel-${name}`).classList.remove('hidden');
-      document.getElementById(`tab-${name}`).classList.add('bg-indigo-600', 'text-white');
-      document.getElementById(`tab-${name}`).classList.remove('text-slate-400');
-    }
-
-    function generateStudyPack() {
-      const raw = document.getElementById('notesInput').value.trim();
-      if (!raw) return alert('Paste some notes or tap Load Demo Notes first!');
-
-      const sentences = raw.split(/\n|\./).map(s => s.trim()).filter(s => s.length > 10);
-      const summaryList = document.getElementById('summaryList');
-      summaryList.innerHTML = sentences.map(s => `<li>${s}.</li>`).join('');
-
-      const cardsGrid = document.getElementById('cardsGrid');
-      cardsGrid.innerHTML = sentences.slice(0, 4).map((s, i) => {
-        const words = s.split(' ');
-        const topic = words.slice(0, 2).join(' ');
-        return `
-          <div onclick="this.querySelector('.flip-inner').classList.toggle('flipped')" class="perspective h-36 cursor-pointer">
-            <div class="flip-inner relative w-full h-full">
-              <div class="backface-hidden absolute inset-0 bg-slate-900 border border-indigo-500/40 rounded-2xl p-4 flex flex-col justify-center items-center text-center shadow-lg">
-                <span class="text-[10px] uppercase tracking-wider text-indigo-400 mb-1">Concept #${i + 1}</span>
-                <p class="font-bold text-base text-white">Explain: ${topic}...</p>
-              </div>
-              <div class="backface-hidden rotate-y-180 absolute inset-0 bg-indigo-950 border border-indigo-400 rounded-2xl p-4 flex items-center justify-center text-center">
-                <p class="text-xs sm:text-sm text-indigo-100">${s}.</p>
-              </div>
-            </div>
-          </div>`;
-      }).join('');
-
-      score = 0;
-      document.getElementById('scoreBadge').innerText = `Score: 0 / ${Math.min(3, sentences.length)}`;
-      const quizContainer = document.getElementById('quizContainer');
-      quizContainer.innerHTML = sentences.slice(0, 3).map((s, idx) => {
-        const keyTerm = s.split(' ')[0];
-        const options = [keyTerm, 'Local Hard Drive', 'Manual Spreadsheet'].sort(() => Math.random() - 0.5);
-        return `
-          <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl space-y-2">
-            <p class="text-sm font-medium text-slate-200">${idx + 1}. Which concept matches: "${s.replace(keyTerm, '______')}"?</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-              ${options.map(opt => `
-                <button onclick="checkAns(this, '${opt === keyTerm}', ${Math.min(3, sentences.length)})"
-                  class="text-xs bg-slate-900 hover:bg-slate-800 border border-slate-700 py-2 px-3 rounded-lg text-left transition">
-                  ${opt}
-                </button>`).join('')}
-            </div>
-          </div>`;
-      }).join('');
-
-      document.getElementById('workspace').classList.remove('hidden');
-      switchTab('summary');
-    }
-
-    function checkAns(btn, isCorrect, total) {
-      const parent = btn.parentElement;
-      if (parent.dataset.answered) 
