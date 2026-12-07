@@ -3,56 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STUDY // OS — Neural Knowledge Architecture</title>
+  <title>Study — Turn lecture notes into exam prep</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <canvas id="bgCanvas"></canvas>
-  <div class="mist"></div>
-
   <div class="wrap">
     <nav class="nav">
-      <div class="brand">STUDY // OS</div>
+      <div class="brand"><span class="brand-dot"></span> Study</div>
       <div style="display:flex; gap:10px; align-items:center;">
-        <span class="kicker" id="userBadge" style="margin:0;"></span>
-        <button class="btn-outline hidden" id="logoutBtn" onclick="logout()">Exit</button>
+        <span id="userBadge" style="font-size:0.78rem; color:var(--muted);"></span>
+        <button class="btn-ghost hidden" id="logoutBtn" onclick="logout()">Sign out</button>
       </div>
     </nav>
 
-    <!-- Atmospheric Login Gateway -->
-    <section id="authGate">
-      <span class="kicker">Neural Learning Architecture // v3.0</span>
-      <h1 class="hero-title">Building <em>unforgettable</em> study experiences.</h1>
-      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:24px; line-height:1.6;">
-        Initialize your private scholar workspace to synthesize lecture notes into structured memory nodes and active recall exams.
-      </p>
+    <!-- Clean Login Screen -->
+    <section id="authGate" class="auth-box">
+      <div class="auth-header">
+        <span class="pill-tag">Student Workspace</span>
+        <h1>Sign in to Study</h1>
+        <p>Turn messy lecture handouts and notes into structured summaries and practice tests.</p>
+      </div>
 
-      <form class="glass" onsubmit="handleLogin(event)">
-        <span class="kicker">Initialize Session</span>
-        <input class="field" type="text" id="studentName" placeholder="Full Name or Scholar Alias" required />
-        <input class="field" type="email" id="studentEmail" placeholder="Student Email Address" required />
-        <button class="btn-primary" type="submit">Enter Study OS →</button>
+      <form class="card" onsubmit="handleLogin(event)">
+        <label class="label">Full name</label>
+        <input class="input" type="text" id="studentName" placeholder="e.g. Tunde Adeyemi" required />
+        <label class="label">Email address</label>
+        <input class="input" type="email" id="studentEmail" placeholder="you@university.edu" required />
+        <button class="btn-white" type="submit">Continue</button>
       </form>
     </section>
 
-    <!-- Authenticated Study Workspace -->
+    <!-- Study Dashboard -->
     <main id="appDashboard" class="hidden">
-      <section class="glass">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <span class="kicker" style="margin:0;">Raw Knowledge Input</span>
-          <button class="btn-outline" onclick="loadDemo()">Load Sample</button>
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span class="label" style="margin:0;">Paste lecture notes</span>
+          <button class="btn-ghost" onclick="loadDemo()">Try sample notes</button>
         </div>
-        <textarea class="field" id="notesBox" rows="4" placeholder="Paste lecture notes or research abstracts here..."></textarea>
-        <button class="btn-primary" onclick="synthesize()">Synthesize Architecture →</button>
+        <textarea class="input" id="notesBox" rows="4" placeholder="Paste your handout text, definitions, or key topics..."></textarea>
+        <button class="btn-white" onclick="synthesize()">Generate Study Guide</button>
       </section>
 
       <div id="workspace" class="hidden">
         <div class="tabs">
-          <button class="tab active" id="tab-notes" onclick="setTab('notes')">I. Knowledge Nodes</button>
-          <button class="tab" id="tab-quiz" onclick="setTab('quiz')">II. Verification Exam</button>
+          <button class="tab active" id="tab-notes" onclick="setTab('notes')">Key Notes</button>
+          <button class="tab" id="tab-quiz" onclick="setTab('quiz')">Practice Quiz</button>
         </div>
-        <div id="panel-notes" class="glass"></div>
-        <div id="panel-quiz" class="glass hidden"></div>
+        <div id="panel-notes" class="card"></div>
+        <div id="panel-quiz" class="card hidden"></div>
       </div>
     </main>
   </div>
