@@ -8,52 +8,101 @@
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body { background: #030408; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
     canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; touch-action: none; }
-    .hud { position: fixed; inset: 0; z-index: 2; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
+    .hud { position: fixed; inset: 0; z-index: 2; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 18px; }
     .top { display: flex; justify-content: space-between; align-items: center; }
-    .tag { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); padding: 6px 12px; border-radius: 99px; background: rgba(3,4,8,0.6); backdrop-filter: blur(10px); }
-    .hero { text-align: center; pointer-events: none; transition: opacity 0.6s; }
-    .hero h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(2.2rem, 8vw, 4rem); line-height: 1.05; background: linear-gradient(180deg, #fff 20%, #64748b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero p { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #94a3b8; margin-top: 10px; }
-    .dock { pointer-events: auto; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; background: rgba(10,14,26,0.75); border: 1px solid rgba(255,255,255,0.1); padding: 10px; border-radius: 16px; backdrop-filter: blur(16px); max-width: 440px; margin: 0 auto; }
-    button { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 9px 13px; border-radius: 10px; cursor: pointer; }
-    button.active { background: #38bdf8; color: #030408; border-color: #38bdf8; font-weight: 700; }
+    .tag { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent, #38bdf8); border: 1px solid rgba(255,255,255,0.16); padding: 6px 12px; border-radius: 99px; background: rgba(3,4,8,0.65); backdrop-filter: blur(10px); }
+    .hero { text-align: center; pointer-events: none; transition: opacity 0.5s; }
+    .hero h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(2.1rem, 8vw, 3.8rem); line-height: 1.05; background: linear-gradient(180deg, #fff 25%, #64748b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #94a3b8; margin-top: 8px; }
+    .bottom-wrap { pointer-events: auto; max-width: 440px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .drawer { background: rgba(10,14,26,0.85); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 14px; backdrop-filter: blur(18px); display: flex; flex-direction: column; gap: 12px; }
+    .drawer.hidden { display: none; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #cbd5e1; }
+    .themes { display: flex; gap: 8px; }
+    .dot-btn { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+    .dot-btn.active { border-color: #fff; transform: scale(1.15); }
+    input[type="range"] { flex: 1; accent-color: var(--accent, #38bdf8); }
+    .dock { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; background: rgba(10,14,26,0.78); border: 1px solid rgba(255,255,255,0.1); padding: 8px; border-radius: 16px; backdrop-filter: blur(16px); }
+    button.btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 9px 11px; border-radius: 10px; cursor: pointer; }
+    button.btn.active { background: var(--accent, #38bdf8); color: #030408; border-color: var(--accent, #38bdf8); font-weight: 700; }
   </style>
 </head>
 <body>
   <canvas id="c"></canvas>
   <div class="hud">
     <div class="top">
-      <div class="tag">Pulse</div>
-      <div class="tag">Touch Screen</div>
+      <div class="tag">Pulse v2</div>
+      <div class="tag" onclick="burst()" style="cursor:pointer; pointer-events:auto;">Burst ⚡</div>
     </div>
+
     <div class="hero" id="hero">
       <h1>Touch the<br><em>screen.</em></h1>
       <p>Drag to bend light & play sound</p>
     </div>
-    <div class="dock">
-      <button class="active" onclick="setMode('orbit', this)">Orbit</button>
-      <button onclick="setMode('repel', this)">Push</button>
-      <button onclick="setMode('vortex', this)">Spin</button>
-      <button id="audioBtn" onclick="toggleAudio()">Sound: Off</button>
+
+    <div class="bottom-wrap">
+      <div class="drawer hidden" id="drawer">
+        <div class="row">
+          <span>Color Theme</span>
+          <div class="themes">
+            <div class="dot-btn active" style="background:#38bdf8;" onclick="setTheme(195, '#38bdf8', this)"></div>
+            <div class="dot-btn" style="background:#f59e0b;" onclick="setTheme(38, '#f59e0b', this)"></div>
+            <div class="dot-btn" style="background:#10b981;" onclick="setTheme(152, '#10b981', this)"></div>
+          </div>
+        </div>
+        <div class="row">
+          <span>Web Range</span>
+          <input type="range" min="50" max="150" value="95" oninput="linkDist = Number(this.value)" />
+        </div>
+        <div class="row">
+          <span>Flow Speed</span>
+          <input type="range" min="1" max="4" step="0.5" value="1" oninput="speedMult = Number(this.value)" />
+        </div>
+      </div>
+
+      <div class="dock">
+        <button class="btn active" onclick="setMode('orbit', this)">Orbit</button>
+        <button class="btn" onclick="setMode('repel', this)">Push</button>
+        <button class="btn" onclick="setMode('vortex', this)">Spin</button>
+        <button class="btn" id="audioBtn" onclick="toggleAudio()">Sound</button>
+        <button class="btn" id="tuneBtn" onclick="toggleDrawer()">Tune</button>
+      </div>
     </div>
   </div>
 
   <script>
     const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
-    let W, H, pts = [], mode = 'orbit', pointer = { x: -999, y: -999, down: false };
-    let audioCtx = null, osc = null, gain = null, soundOn = false;
+    let W, H, pts = [], mode = 'orbit', baseHue = 195, linkDist = 95, speedMult = 1;
+    let pointer = { x: -999, y: -999, down: false }, audioCtx = null, osc = null, gain = null, soundOn = false;
     const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
 
     function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
     window.addEventListener('resize', resize); resize();
 
     for (let i = 0; i < 95; i++) {
-      pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 1.2, vy: (Math.random() - 0.5) * 1.2, hue: 190 + Math.random() * 90 });
+      pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 1.2, vy: (Math.random() - 0.5) * 1.2, offset: Math.random() * 45 });
+    }
+
+    function setTheme(hue, hex, el) {
+      baseHue = hue;
+      document.documentElement.style.setProperty('--accent', hex);
+      document.querySelectorAll('.dot-btn').forEach(d => d.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function toggleDrawer() {
+      const d = document.getElementById('drawer');
+      d.classList.toggle('hidden');
+      document.getElementById('tuneBtn').classList.toggle('active', !d.classList.contains('hidden'));
+    }
+
+    function burst() {
+      pts.forEach(p => { p.vx = (Math.random() - 0.5) * 14; p.vy = (Math.random() - 0.5) * 14; });
     }
 
     function setMode(m, btn) {
       mode = m;
-      document.querySelectorAll('.dock button').forEach(b => { if (b.id !== 'audioBtn') b.classList.remove('active'); });
+      document.querySelectorAll('.dock .btn').forEach(b => { if (b.id !== 'audioBtn' && b.id !== 'tuneBtn') b.classList.remove('active'); });
       btn.classList.add('active');
     }
 
@@ -62,18 +111,17 @@
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         osc = audioCtx.createOscillator(); gain = audioCtx.createGain();
-        osc.type = 'sine'; gain.gain.value = 0;
+        osc.type = 'triangle'; gain.gain.value = 0;
         osc.connect(gain); gain.connect(audioCtx.destination); osc.start();
       }
       soundOn = !soundOn;
-      btn.innerText = soundOn ? 'Sound: On' : 'Sound: Off';
       btn.classList.toggle('active', soundOn);
       if (!soundOn && gain) gain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
     }
 
     function move(x, y, down) {
       pointer.x = x; pointer.y = y; pointer.down = down;
-      if (down) document.getElementById('hero').style.opacity = '0.15';
+      if (down) document.getElementById('hero').style.opacity = '0.12';
       if (soundOn && audioCtx && down) {
         const idx = Math.min(scale.length - 1, Math.floor((x / W) * scale.length));
         osc.frequency.setTargetAtTime(scale[idx], audioCtx.currentTime, 0.04);
@@ -83,15 +131,15 @@
       }
     }
 
-    window.addEventListener('pointerdown', e => move(e.clientX, e.clientY, true));
+    window.addEventListener('pointerdown', e => { if (e.target === canvas) move(e.clientX, e.clientY, true); });
     window.addEventListener('pointermove', e => move(e.clientX, e.clientY, pointer.down));
     window.addEventListener('pointerup', () => move(-999, -999, false));
 
     function loop() {
-      ctx.fillStyle = 'rgba(3, 4, 8, 0.18)';
+      ctx.fillStyle = 'rgba(3, 4, 8, 0.2)';
       ctx.fillRect(0, 0, W, H);
       for (let i = 0; i < pts.length; i++) {
-        let p = pts[i];
+        let p = pts[i], hue = (baseHue + p.offset) % 360;
         if (pointer.down) {
           let dx = pointer.x - p.x, dy = pointer.y - p.y, d = Math.hypot(dx, dy) + 0.1;
           if (d < 220) {
@@ -102,18 +150,19 @@
           }
         }
         p.vx *= 0.96; p.vy *= 0.96;
-        p.x += p.vx + (Math.random() - 0.5) * 0.3; p.y += p.vy + (Math.random() - 0.5) * 0.3;
+        p.x += (p.vx + (Math.random() - 0.5) * 0.3) * speedMult;
+        p.y += (p.vy + (Math.random() - 0.5) * 0.3) * speedMult;
         if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
         if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
 
         ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
-        ctx.fillStyle = `hsl(${p.hue}, 90%, 65%)`; ctx.fill();
+        ctx.fillStyle = `hsl(${hue}, 90%, 65%)`; ctx.fill();
 
         for (let j = i + 1; j < pts.length; j++) {
           let p2 = pts[j], dist = Math.hypot(p.x - p2.x, p.y - p2.y);
-          if (dist < 95) {
+          if (dist < linkDist) {
             ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = `hsla(${p.hue}, 90%, 60%, ${(1 - dist / 95) * 0.28})`; ctx.stroke();
+            ctx.strokeStyle = `hsla(${hue}, 90%, 60%, ${(1 - dist / linkDist) * 0.28})`; ctx.stroke();
           }
         }
       }
