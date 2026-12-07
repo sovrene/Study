@@ -2,338 +2,61 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#040711" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>STUDY // OS — Neural Knowledge Architecture</title>
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Study%20OS%22%2C%22short_name%22%3A%22StudyOS%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23040711%22%2C%22theme_color%22%3A%22%23040711%22%7D" />
-  <style>
-    :root {
-      --bg: #040711;
-      --surface: rgba(9, 14, 28, 0.68);
-      --border: rgba(148, 185, 255, 0.14);
-      --border-glow: rgba(96, 165, 250, 0.45);
-      --ice: #93c5fd;
-      --cyan: #38bdf8;
-      --emerald: #34d399;
-      --text: #f1f5f9;
-      --muted: #64748b;
-      --serif: Georgia, "Times New Roman", serif;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
-      min-height: 100vh;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Live Ambient Neural Canvas */
-    #neuralCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    /* Atmospheric Mist Overlay */
-    .mist {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.08), transparent 60%),
-                  linear-gradient(180deg, rgba(4, 7, 17, 0.2) 0%, rgba(4, 7, 17, 0.92) 85%);
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    .shell {
-      position: relative;
-      z-index: 2;
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 20px 18px 80px;
-    }
-
-    /* Minimal Editorial Top Nav */
-    .nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 24px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 28px;
-    }
-    .nav-brand {
-      font-size: 0.72rem;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
-      color: var(--ice);
-      font-weight: 600;
-    }
-    .nav-actions { display: flex; align-items: center; gap: 14px; }
-    .nav-stat {
-      font-size: 0.72rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--cyan);
-    }
-    .nav-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 0.7rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      padding: 7px 12px;
-      border-radius: 4px;
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
-    .nav-btn:hover { border-color: var(--cyan); color: var(--cyan); }
-
-    /* Editorial Hero Statement */
-    .hero { margin-bottom: 28px; }
-    .hero-kicker {
-      font-size: 0.7rem;
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 10px;
-      display: block;
-    }
-    .hero h1 {
-      font-family: var(--serif);
-      font-weight: 400;
-      font-size: clamp(1.85rem, 5vw, 2.75rem);
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      color: #f8fafc;
-      max-width: 540px;
-    }
-    .hero h1 em {
-      font-style: italic;
-      color: var(--ice);
-    }
-
-    /* Glass Command Surface */
-    .surface {
-      background: var(--surface);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 18px;
-      margin-bottom: 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    }
-
-    .preset-bar {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding-bottom: 14px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-    .preset {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.7rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      padding: 7px 12px;
-      border-radius: 4px;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.25s;
-    }
-    .preset:hover, .preset.active {
-      border-color: var(--border-glow);
-      color: #fff;
-      background: rgba(56, 189, 248, 0.08);
-    }
-
-    textarea {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      font-family: var(--sans);
-      font-size: 0.92rem;
-      line-height: 1.65;
-      resize: vertical;
-      outline: none;
-    }
-    textarea::placeholder { color: #475569; }
-
-    .command-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding-top: 14px;
-      margin-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-    .btn-exec {
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid var(--border-glow);
-      color: #e0f2fe;
-      font-size: 0.74rem;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      padding: 12px 18px;
-      border-radius: 4px;
-      cursor: pointer;
-      transition: all 0.3s;
-    }
-    .btn-exec:hover {
-      background: rgba(56, 189, 248, 0.24);
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.28);
-    }
-    .timer-minimal {
-      font-size: 0.75rem;
-      letter-spacing: 0.18em;
-      color: var(--muted);
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      padding: 8px;
-    }
-    .timer-minimal.running { color: var(--emerald); }
-
-    /* Architectural Tabs */
-    .arch-tabs {
-      display: flex;
-      gap: 20px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
-      overflow-x: auto;
-    }
-    .arch-tab {
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      color: var(--muted);
-      font-size: 0.72rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      padding: 10px 2px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.25s;
-    }
-    .arch-tab.active {
-      color: #fff;
-      border-bottom-color: var(--cyan);
-    }
-
-    /* Knowledge Nodes */
-    .node-row {
-      padding: 16px 0;
-      border-bottom: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: 36px 1fr;
-      gap: 12px;
-    }
-    .node-row:last-child { border-bottom: none; }
-    .node-idx {
-      font-family: var(--serif);
-      font-style: italic;
-      color: var(--cyan);
-      font-size: 1rem;
-    }
-    .node-title {
-      font-size: 0.75rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--ice);
-      margin-bottom: 4px;
-    }
-    .node-body { font-size: 0.9rem; line-height: 1.6; color: #cbd5e1; }
-
-    /* Spatial 3D Cards */
-    .spatial-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    @media (min-width: 580px) { .spatial-grid { grid-template-columns: 1fr 1fr; } }
-    .spatial-card { height: 170px; perspective: 1200px; cursor: pointer; }
-    .spatial-inner {
-      position: relative; width: 100%; height: 100%;
-      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-      transform-style: preserve-3d;
-    }
-    .spatial-card.flipped .spatial-inner { transform: rotateY(180deg); }
-    .s-face {
-      position: absolute; inset: 0; backface-visibility: hidden;
-      border-radius: 6px; padding: 20px;
-      display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .s-front {
-      background: rgba(11, 18, 36, 0.85);
-      border: 1px solid var(--border);
-    }
-    .s-back {
-      background: rgba(8, 28, 36, 0.92);
-      border: 1px solid var(--border-glow);
-      transform: rotateY(180deg);
-      font-size: 0.86rem;
-      line-height: 1.55;
-      color: #e2e8f0;
-    }
-    .s-meta { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
-    .s-heading { font-family: var(--serif); font-size: 1.25rem; font-weight: 400; color: #fff; }
-
-    /* Minimal Exam */
-    .exam-item { padding: 16px 0; border-bottom: 1px solid var(--border); }
-    .exam-item:last-child { border-bottom: none; }
-    .exam-q { font-size: 0.92rem; line-height: 1.55; margin-bottom: 12px; color: #f1f5f9; }
-    .exam-opt {
-      display: block; width: 100%; text-align: left;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      padding: 11px 14px;
-      border-radius: 4px;
-      font-size: 0.82rem;
-      margin-bottom: 8px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .exam-opt:hover { border-color: var(--ice); }
-    .exam-opt.ok { border-color: var(--emerald); background: rgba(52, 211, 153, 0.12); color: #a7f3d0; }
-    .exam-opt.no { border-color: #f43f5e; background: rgba(244, 63, 94, 0.12); color: #fecdd3; }
-
-    /* API Modal */
-    .api-box { display: flex; gap: 8px; margin-top: 10px; }
-    .api-box input {
-      flex: 1; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border);
-      color: #fff; padding: 9px 12px; border-radius: 4px; font-size: 0.8rem; outline: none;
-    }
-
-    .hidden { display: none; }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <canvas id="neuralCanvas"></canvas>
+  <canvas id="bgCanvas"></canvas>
   <div class="mist"></div>
 
-  <div class="shell">
+  <div class="wrap">
     <nav class="nav">
-      <div class="nav-brand">STUDY // OS</div>
-      <div class="nav-actions">
-        <span class="nav-stat"><span id="xpVal">0</span> XP</span>
-        <button class="nav-btn" onclick="toggleConfig()">API / Engine</button>
+      <div class="brand">STUDY // OS</div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span class="kicker" id="userBadge" style="margin:0;"></span>
+        <button class="btn-outline hidden" id="logoutBtn" onclick="logout()">Exit</button>
       </div>
     </nav>
 
-    <div id="configPanel" class="surface hidden">
-      <span class="hero-kicker">Neural Backend Configuration</span>
+    <!-- Atmospheric Login Gateway -->
+    <section id="authGate">
+      <span class="kicker">Neural Learning Architecture // v3.0</span>
+      <h1 class="hero-title">Building <em>unforgettable</em> study experiences.</h1>
+      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:24px; line-height:1.6;">
+        Initialize your private scholar workspace to synthesize lecture notes into structured memory nodes and active recall exams.
+      </p>
+
+      <form class="glass" onsubmit="handleLogin(event)">
+        <span class="kicker">Initialize Session</span>
+        <input class="field" type="text" id="studentName" placeholder="Full Name or Scholar Alias" required />
+        <input class="field" type="email" id="studentEmail" placeholder="Student Email Address" required />
+        <button class="btn-primary" type="submit">Enter Study OS →</button>
+      </form>
+    </section>
+
+    <!-- Authenticated Study Workspace -->
+    <main id="appDashboard" class="hidden">
+      <section class="glass">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <span class="kicker" style="margin:0;">Raw Knowledge Input</span>
+          <button class="btn-outline" onclick="loadDemo()">Load Sample</button>
+        </div>
+        <textarea class="field" id="notesBox" rows="4" placeholder="Paste lecture notes or research abstracts here..."></textarea>
+        <button class="btn-primary" onclick="synthesize()">Synthesize Architecture →</button>
+      </section>
+
+      <div id="workspace" class="hidden">
+        <div class="tabs">
+          <button class="tab active" id="tab-notes" onclick="setTab('notes')">I. Knowledge Nodes</button>
+          <button class="tab" id="tab-quiz" onclick="setTab('quiz')">II. Verification Exam</button>
+        </div>
+        <div id="panel-notes" class="glass"></div>
+        <div id="panel-quiz" class="glass hidden"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
