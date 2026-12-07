@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexaPulse — AI Study Command Center</title>
+  <script src="https://tailwindcss.com"></script>
+  <style>
+    .perspective { perspective: 1000px; }
+    .flip-inner { transition: transform 0.6s; transform-style: preserve-3d; }
+    .flipped { transform: rotateY(180deg); }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans selection:bg-indigo-500 selection:text-white">
+  <div class="max-w-3xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <header class="flex items-center justify-between border-b border-slate-800 pb-5 mb-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-widest text-indigo-400">Student Edition v1.0</span>
+        <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+          ⚡ NexaPulse Study Engine
+        </h1>
+      </div>
+      <button onclick="loadDemo()" class="bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-lg shadow-indigo-500/20 transition">
+        ✨ Load Demo Notes
+      </button>
+    </header>
+
+    <!-- Input Box -->
+    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6 mb-6 shadow-xl">
+      <label class="block text-sm font-medium text-slate-300 mb-2">Paste Lecture Notes or Key Concepts</label>
+      <textarea id="notesInput" rows="4" placeholder="Paste your notes here, or tap 'Load Demo Notes' at the top right..."
+        class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-slate-200 focus:outline-none focus:border-indigo-500"></textarea>
+      <div class="flex flex-wrap gap-3 mt-4">
+        <button onclick="generateStudyPack()" class="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 font-semibold py-2.5 px-5 rounded-xl text-sm transition shadow-lg">
+          🚀 Generate Study Pack
+        </button>
+        <button onclick="clearAll()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium py-2.5 px-4 rounded-xl text-sm transition">
+          Clear
+        </button>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div id="workspace" class="hidden space-y-6">
+      <div class="grid grid-cols-3 gap-2 bg-slate-900 p-1.5 rounded-xl border border-slate-800">
+        <button onclick="switchTab('summary')" id="tab-summary" class="tab-btn bg-indigo-600 text-white py-2 rounded-lg text-xs sm:text-sm font-semibold transition">📌 Summary</button>
+        <button onclick="switchTab('cards')" id="tab-cards" class="tab-btn text-slate-400 hover:text-white py-2 rounded-lg text-xs sm:text-sm font-semibold transition">🗂️ Flashcards</button>
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn text-slate-400 hover:text-white py-2 rounded-lg text-xs sm:text-sm font-semibold transition">🎯 Exam Quiz</button>
+      </div>
+
+      <!-- Summary Panel -->
+      <div id="panel-summary" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <h2 class="text-lg font-bold text-indigo-300">Key Exam Takeaways</h2>
+        <ul id="summaryList" class="space-y-2.5 text-sm text-slate-300 list-disc pl-5"></ul>
+      </div>
+
+      <!-- Flashcards Panel -->
+      <div id="panel-cards" class="hidden space-y-4">
+        <p class="text-xs text-slate-400 text-center">Tap any card below to flip between Question & Answer</p>
+        <div id="cardsGrid" class="grid sm:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Quiz Panel -->
+      <div id="panel-quiz" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
+        <div class="flex justify-between items-center">
+          <h2 class="text-lg font-bold text-purple-300">Quick Practice Test</h2>
+          <span id="scoreBadge" class="text-xs bg-slate-800 px-3 py-1 rounded-full text-indigo-300 font-semibold">Score: 0 / 3</span>
+        </div>
+        <div id="quizContainer" class="space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const demoText = `Cloud Computing delivers servers, storage, databases, and software over the internet.
+IaaS provides virtualized computing resources like virtual machines and networks.
+PaaS offers a managed environment so developers can deploy apps without managing servers.
+SaaS delivers ready-to-use software applications directly through a web browser.`;
+
+    let score = 0;
+
+    function loadDemo() {
+      document.getElementById('notesInput').value = demoText;
+      generateStudyPack();
+    }
+
+    function clearAll() {
+      document.getElementById('notesInput').value = '';
+      document.getElementById('workspace').classList.add('hidden');
+    }
+
+    function switchTab(name) {
+      ['summary', 'cards', 'quiz'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.add('hidden');
+        document.getElementById(`tab-${t}`).classList.remove('bg-indigo-600', 'text-white');
+        document.getElementById(`tab-${t}`).classList.add('text-slate-400');
+      });
+      document.getElementById(`panel-${name}`).classList.remove('hidden');
+      document.getElementById(`tab-${name}`).classList.add('bg-indigo-600', 'text-white');
+      document.getElementById(`tab-${name}`).classList.remove('text-slate-400');
+    }
+
+    function generateStudyPack() {
+      const raw = document.getElementById('notesInput').value.trim();
+      if (!raw) return alert('Paste some notes or tap Load Demo Notes first!');
+
+      const sentences = raw.split(/\n|\./).map(s => s.trim()).filter(s => s.length > 10);
+      const summaryList = document.getElementById('summaryList');
+      summaryList.innerHTML = sentences.map(s => `<li>${s}.</li>`).join('');
+
+      const cardsGrid = document.getElementById('cardsGrid');
+      cardsGrid.innerHTML = sentences.slice(0, 4).map((s, i) => {
+        const words = s.split(' ');
+        const topic = words.slice(0, 2).join(' ');
+        return `
+          <div onclick="this.querySelector('.flip-inner').classList.toggle('flipped')" class="perspective h-36 cursor-pointer">
+            <div class="flip-inner relative w-full h-full">
+              <div class="backface-hidden absolute inset-0 bg-slate-900 border border-indigo-500/40 rounded-2xl p-4 flex flex-col justify-center items-center text-center shadow-lg">
+                <span class="text-[10px] uppercase tracking-wider text-indigo-400 mb-1">Concept #${i + 1}</span>
+                <p class="font-bold text-base text-white">Explain: ${topic}...</p>
+              </div>
+              <div class="backface-hidden rotate-y-180 absolute inset-0 bg-indigo-950 border border-indigo-400 rounded-2xl p-4 flex items-center justify-center text-center">
+                <p class="text-xs sm:text-sm text-indigo-100">${s}.</p>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      score = 0;
+      document.getElementById('scoreBadge').innerText = `Score: 0 / ${Math.min(3, sentences.length)}`;
+      const quizContainer = document.getElementById('quizContainer');
+      quizContainer.innerHTML = sentences.slice(0, 3).map((s, idx) => {
+        const keyTerm = s.split(' ')[0];
+        const options = [keyTerm, 'Local Hard Drive', 'Manual Spreadsheet'].sort(() => Math.random() - 0.5);
+        return `
+          <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl space-y-2">
+            <p class="text-sm font-medium text-slate-200">${idx + 1}. Which concept matches: "${s.replace(keyTerm, '______')}"?</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              ${options.map(opt => `
+                <button onclick="checkAns(this, '${opt === keyTerm}', ${Math.min(3, sentences.length)})"
+                  class="text-xs bg-slate-900 hover:bg-slate-800 border border-slate-700 py-2 px-3 rounded-lg text-left transition">
+                  ${opt}
+                </button>`).join('')}
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('workspace').classList.remove('hidden');
+      switchTab('summary');
+    }
+
+    function checkAns(btn, isCorrect, total) {
+      const parent = btn.parentElement;
+      if (parent.dataset.answered) return;
+      parent.dataset.answered = 'true';
+      if (isCorrect === 'true') {
+        btn.classList.add('bg-emerald-600', 'border-emerald-400', 'text-white');
+        score++;
+        document.getElementById('scoreBadge').innerText = `Score: ${score} / ${total}`;
+      } else {
+        btn.classList.add('bg-rose-600', 'border-rose-400', 'text-white');
+      }
+    }
+  </script>
+</body>
+</html>
